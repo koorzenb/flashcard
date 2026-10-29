@@ -1,3 +1,9 @@
+## [0.35.0] - 2026-10-29
+  
+### Refactor
+  
+- Adjust chip padding and layout in NiqqudReferenceCard for improved appearance
+
 ## [0.34.1] - 2026-10-26
   
 ### Refactor

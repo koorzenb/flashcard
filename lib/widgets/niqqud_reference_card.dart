@@ -34,7 +34,7 @@ class NiqqudReferenceCard extends StatelessWidget {
   );
 
   static const EdgeInsets _chipPadding = EdgeInsets.symmetric(
-    horizontal: 10,
+    horizontal: 4,
     vertical: 6,
   );
 
@@ -97,20 +97,26 @@ class NiqqudReferenceCard extends StatelessWidget {
     return const Divider(height: 16, thickness: 0.5, indent: 12, endIndent: 12);
   }
 
-  /// Builds a single keyboard row as a horizontally-scrollable RTL line of
-  /// [Chip]s so longer rows never overflow the input width.
+  /// Builds a single keyboard row as a fixed, centered RTL line of [Chip]s.
+  ///
+  /// Chips are kept narrow via [Chip.materialTapTargetSize] set to
+  /// [MaterialTapTargetSize.shrinkWrap] (these are non-interactive reference
+  /// chips, so the default 48px tap-target minimum is dropped) plus a zero
+  /// [Chip.labelPadding] to remove Flutter's default inner label inset. Combined
+  /// with a small [_chipPadding], every row fits on a single line within the
+  /// card's width — no horizontal scrolling. The [Row] itself is full-width and
+  /// centered, so rows with fewer clusters (and therefore extra space) sit in
+  /// the middle instead of hugging the start edge.
   Widget _buildRow(List<String> clusters, int startIndex) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        textDirection: TextDirection.rtl,
-        children: [
-          for (int i = 0; i < clusters.length; i++) ...[
-            _buildChip(clusters[i], (startIndex + i).isEven),
-            const SizedBox(width: 4),
-          ],
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      textDirection: TextDirection.rtl,
+      children: [
+        for (int i = 0; i < clusters.length; i++) ...[
+          _buildChip(clusters[i], (startIndex + i).isEven),
+          const SizedBox(width: 4),
         ],
-      ),
+      ],
     );
   }
 
@@ -119,9 +125,11 @@ class NiqqudReferenceCard extends StatelessWidget {
   Widget _buildChip(String label, bool light) {
     return Chip(
       label: Text(label, style: _labelStyle),
+      labelPadding: EdgeInsets.zero,
       backgroundColor: light ? Colors.grey.shade200 : Colors.grey.shade300,
       padding: _chipPadding,
       visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       side: BorderSide.none,
       elevation: 0,
       shadowColor: Colors.transparent,
