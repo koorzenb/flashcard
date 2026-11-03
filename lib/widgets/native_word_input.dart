@@ -52,6 +52,8 @@ class NativeWordInputField extends StatelessWidget {
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
             onPressed: onToggleNiqqudCard,
           ),
+          textDirection: TextDirection.rtl,
+          hintLocales: const [Locale('he')],
         ),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),

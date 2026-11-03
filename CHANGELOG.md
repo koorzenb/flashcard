@@ -1,3 +1,9 @@
+## [0.36.0] - 2026-11-02
+  
+### Feature
+  
+- Enhance FlashcardInputField with textDirection and hintLocales for better localization support
+
 ## [0.35.0] - 2026-10-29
   
 ### Refactor

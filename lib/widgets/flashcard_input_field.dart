@@ -19,6 +19,8 @@ class FlashcardInputField extends StatelessWidget {
   final Widget? suffixIcon;
   final TextInputType keyboardType;
   final TextInputAction textInputAction;
+  final TextDirection? textDirection;
+  final List<Locale>? hintLocales;
 
   const FlashcardInputField({
     required this.controller,
@@ -33,6 +35,8 @@ class FlashcardInputField extends StatelessWidget {
     this.suffixIcon,
     this.keyboardType = TextInputType.name,
     this.textInputAction = TextInputAction.next,
+    this.textDirection,
+    this.hintLocales,
     super.key,
   });
 
@@ -40,6 +44,7 @@ class FlashcardInputField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      textDirection: textDirection,
       decoration: InputDecoration(
         icon: Icon(icon),
         hintText: hintText,
@@ -53,6 +58,7 @@ class FlashcardInputField extends StatelessWidget {
       validator: validator,
       enabled: enabled,
       style: style,
+      hintLocales: hintLocales,
     );
   }
 }
