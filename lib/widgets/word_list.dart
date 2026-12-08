@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/word_controller.dart';
 import '../screens/word_details_screen.dart';
+import 'gender_marker.dart';
 
 class WordList extends StatelessWidget {
   final textEditingController = TextEditingController();
@@ -41,31 +42,45 @@ class WordList extends StatelessWidget {
                               ) // FIXME: this is not working
                               : Column(
                                 children: [
-                                  ListTile(
-                                    title: Text(
-                                      wordController
-                                          .filteredWords[index]
-                                          .translation,
-                                    ),
-                                    subtitle: Wrap(
-                                      spacing: 8,
-                                      children: [
-                                        Text(
-                                          wordController
-                                              .filteredWords[index]
-                                              .native,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          wordController
-                                              .filteredWords[index]
-                                              .pronunciation,
-                                          style: const TextStyle(
-                                            color: Colors.grey,
-                                            fontStyle: FontStyle.italic,
+                                  GenderStripe(
+                                    gender:
+                                        wordController
+                                            .filteredWords[index]
+                                            .attributes
+                                            .gender,
+                                    child: ListTile(
+                                      trailing: GenderPill(
+                                        gender:
+                                            wordController
+                                                .filteredWords[index]
+                                                .attributes
+                                                .gender,
+                                      ),
+                                      title: Text(
+                                        wordController
+                                            .filteredWords[index]
+                                            .translation,
+                                      ),
+                                      subtitle: Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          Text(
+                                            wordController
+                                                .filteredWords[index]
+                                                .native,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            wordController
+                                                .filteredWords[index]
+                                                .pronunciation,
+                                            style: const TextStyle(
+                                              color: Colors.grey,
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   const Divider(

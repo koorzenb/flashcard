@@ -34,7 +34,7 @@ void main() {
     test('tolerates a missing attributes field', () {
       final word = FirebaseService.wordFromDocument({'native': 'x'}, 'doc3');
 
-      expect(word.attributes.gender, Gender.neutral);
+      expect(word.attributes.gender, isNull);
       expect(word.attributes.isPlural, isFalse);
     });
 
@@ -44,7 +44,7 @@ void main() {
       expect(word.id, 'doc4');
       expect(word.native, '');
       expect(word.translation, '');
-      expect(word.attributes.gender, Gender.neutral);
+      expect(word.attributes.gender, isNull);
     });
 
     test('tolerates missing and null fields', () {
@@ -58,7 +58,7 @@ void main() {
       expect(word.native, '');
       expect(word.pronunciation, '');
       expect(word.translation, '');
-      expect(word.attributes.gender, Gender.neutral);
+      expect(word.attributes.gender, isNull);
     });
 
     test('derives the id from the document id, overriding a stored id', () {

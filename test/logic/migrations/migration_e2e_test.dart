@@ -83,7 +83,7 @@ void main() {
       expect(words.length, 3);
       expect(words[0].attributes.gender, Gender.male);
       expect(words[1].attributes.gender, Gender.female);
-      expect(words[2].attributes.gender, Gender.neutral);
+      expect(words[2].attributes.gender, isNull);
       expect(words.map((w) => w.id), ['a', 'b', 'c']);
     });
 
