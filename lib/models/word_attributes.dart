@@ -5,18 +5,19 @@ import 'gender.dart';
 /// The parser is intentionally total: it never throws, so a single malformed
 /// record can never abort the loading of an entire word list.
 class WordAttributes {
-  final Gender gender;
+  /// The word's grammatical gender, or `null` when it has none.
+  final Gender? gender;
   final bool isPlural;
   final String? attributesRaw;
 
   const WordAttributes({
-    required this.gender,
+    this.gender,
     required this.isPlural,
     this.attributesRaw,
   });
 
   const WordAttributes.blank()
-    : gender = Gender.neutral,
+    : gender = null,
       isPlural = false,
       attributesRaw = null;
 
@@ -28,15 +29,13 @@ class WordAttributes {
     'feminine': Gender.female,
     'female': Gender.female,
     'f': Gender.female,
-    'neutral': Gender.neutral,
-    'n': Gender.neutral,
   };
 
   /// Legacy free-text tokens marking a plural word.
   static const Set<String> _legacyPluralTokens = {'pl', 'plural'};
 
   Map<String, dynamic> toJson() => {
-    'gender': gender.name,
+    'gender': gender?.name,
     'isPlural': isPlural,
     if (attributesRaw != null) 'attributesRaw': attributesRaw,
   };
@@ -65,7 +64,7 @@ class WordAttributes {
 
   /// Maps legacy free-text attributes to a structured value.
   ///
-  /// Unrecognized text maps to [Gender.neutral] and `isPlural: false`.
+  /// Unrecognized text maps to no gender and `isPlural: false`.
   static WordAttributes fromLegacy(String raw) {
     final normalized = raw.trim().toLowerCase();
     if (normalized.isEmpty) {
@@ -73,7 +72,7 @@ class WordAttributes {
     }
 
     final tokens = normalized.split(RegExp(r'[\s,/|]+'));
-    var gender = Gender.neutral;
+    Gender? gender;
     var isPlural = false;
 
     for (final token in tokens) {
@@ -94,20 +93,23 @@ class WordAttributes {
     );
   }
 
-  /// Resolves a persisted gender value, falling back to [Gender.neutral].
-  static Gender _genderFromValue(dynamic value) {
+  /// Resolves a persisted gender value, falling back to no gender.
+  ///
+  /// Records saved as `'neutral'` (before that value was removed) also
+  /// resolve to no gender.
+  static Gender? _genderFromValue(dynamic value) {
     if (value is Gender) {
       return value;
     }
     if (value is! String) {
-      return Gender.neutral;
+      return null;
     }
     for (final gender in Gender.values) {
       if (gender.name == value.trim().toLowerCase()) {
         return gender;
       }
     }
-    return Gender.neutral;
+    return null;
   }
 
   @override

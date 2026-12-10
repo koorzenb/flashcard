@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-enum Gender { male, female, neutral }
+/// Grammatical gender of a word.
+///
+/// A word without a grammatical gender stores `null` instead of a value, so
+/// there is deliberately no "neutral" member.
+enum Gender { male, female }
 
 extension GenderDisplay on Gender {
   String get label {
@@ -9,8 +13,16 @@ extension GenderDisplay on Gender {
         return 'Masculine';
       case Gender.female:
         return 'Feminine';
-      case Gender.neutral:
-        return 'Neutral';
+    }
+  }
+
+  /// Single-letter abbreviation shown next to [symbol] in the gender pill.
+  String get letter {
+    switch (this) {
+      case Gender.male:
+        return 'M';
+      case Gender.female:
+        return 'F';
     }
   }
 
@@ -20,8 +32,6 @@ extension GenderDisplay on Gender {
         return '♂';
       case Gender.female:
         return '♀';
-      case Gender.neutral:
-        return '⚧';
     }
   }
 
@@ -30,9 +40,7 @@ extension GenderDisplay on Gender {
       case Gender.male:
         return Colors.blue;
       case Gender.female:
-        return Colors.pink;
-      case Gender.neutral:
-        return Colors.grey;
+        return Colors.purple;
     }
   }
 }

@@ -41,7 +41,7 @@ void main() {
       expect(
         WordAttributes.fromJson(null),
         const WordAttributes.blank(),
-        reason: 'null input degrades to the neutral singular default',
+        reason: 'null input degrades to the no-gender singular default',
       );
       expect(
         WordAttributes.fromJson({'gender': 'male'}),
@@ -50,13 +50,13 @@ void main() {
       );
     });
 
-    test('falls back to neutral for an unknown gender', () {
+    test('falls back to no gender for an unknown gender', () {
       final attributes = WordAttributes.fromJson({'gender': 'bogus'});
 
       expect(
         attributes.gender,
-        Gender.neutral,
-        reason: 'an unrecognized gender token falls back to neutral',
+        isNull,
+        reason: 'an unrecognized gender token falls back to no gender',
       );
       expect(
         attributes.isPlural,
@@ -65,7 +65,7 @@ void main() {
       );
     });
 
-    test('falls back to neutral for an unexpected value type', () {
+    test('falls back to blank for an unexpected value type', () {
       expect(
         WordAttributes.fromJson(42),
         const WordAttributes.blank(),
@@ -113,8 +113,36 @@ void main() {
       );
       expect(
         WordAttributes.fromLegacy('neutral').gender,
-        Gender.neutral,
-        reason: '"neutral" maps to Gender.neutral',
+        isNull,
+        reason: '"neutral" is no longer a gender, so it maps to no gender',
+      );
+    });
+
+    test('reads a stored "neutral" gender as no gender', () {
+      final attributes = WordAttributes.fromJson({
+        'gender': 'neutral',
+        'isPlural': true,
+      });
+
+      expect(
+        attributes.gender,
+        isNull,
+        reason: 'words saved as neutral before it was removed load genderless',
+      );
+      expect(
+        attributes.isPlural,
+        isTrue,
+        reason: 'the rest of the stored attributes are kept',
+      );
+    });
+
+    test('round-trips a word with no gender through JSON', () {
+      const attributes = WordAttributes(isPlural: true);
+
+      expect(
+        WordAttributes.fromJson(attributes.toJson()),
+        attributes,
+        reason: 'a null gender survives serialization unchanged',
       );
     });
 
@@ -154,13 +182,13 @@ void main() {
       );
     });
 
-    test('defaults unknown text to neutral and singular', () {
+    test('defaults unknown text to no gender and singular', () {
       final attributes = WordAttributes.fromLegacy('noun');
 
       expect(
         attributes.gender,
-        Gender.neutral,
-        reason: 'an unknown token has no gender match, defaults to neutral',
+        isNull,
+        reason: 'an unknown token has no gender match, defaults to no gender',
       );
       expect(
         attributes.isPlural,
@@ -173,7 +201,7 @@ void main() {
       expect(
         WordAttributes.fromLegacy(''),
         const WordAttributes.blank(),
-        reason: 'empty input yields the neutral singular blank value',
+        reason: 'empty input yields the no-gender singular blank value',
       );
     });
   });
