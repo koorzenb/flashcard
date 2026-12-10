@@ -42,44 +42,47 @@ class WordList extends StatelessWidget {
                               ) // FIXME: this is not working
                               : Column(
                                 children: [
-                                  GenderStripe(
-                                    gender:
-                                        wordController
-                                            .filteredWords[index]
-                                            .attributes
-                                            .gender,
-                                    child: ListTile(
-                                      trailing: GenderPill(
-                                        gender:
-                                            wordController
-                                                .filteredWords[index]
-                                                .attributes
-                                                .gender,
-                                      ),
-                                      title: Text(
-                                        wordController
-                                            .filteredWords[index]
-                                            .translation,
-                                      ),
-                                      subtitle: Wrap(
-                                        spacing: 8,
-                                        children: [
-                                          Text(
-                                            wordController
-                                                .filteredWords[index]
-                                                .native,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            wordController
-                                                .filteredWords[index]
-                                                .pronunciation,
-                                            style: const TextStyle(
-                                              color: Colors.grey,
-                                              fontStyle: FontStyle.italic,
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: GenderStripe(
+                                      gender:
+                                          wordController
+                                              .filteredWords[index]
+                                              .attributes
+                                              .gender,
+                                      child: ListTile(
+                                        trailing: GenderPill(
+                                          gender:
+                                              wordController
+                                                  .filteredWords[index]
+                                                  .attributes
+                                                  .gender,
+                                        ),
+                                        title: Text(
+                                          wordController
+                                              .filteredWords[index]
+                                              .translation,
+                                        ),
+                                        subtitle: Wrap(
+                                          spacing: 8,
+                                          children: [
+                                            Text(
+                                              wordController
+                                                  .filteredWords[index]
+                                                  .native,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              wordController
+                                                  .filteredWords[index]
+                                                  .pronunciation,
+                                              style: const TextStyle(
+                                                color: Colors.grey,
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),

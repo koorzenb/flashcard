@@ -40,7 +40,7 @@ extension GenderDisplay on Gender {
       case Gender.male:
         return Colors.blue;
       case Gender.female:
-        return Colors.purple;
+        return Colors.pink.shade200;
     }
   }
 }
