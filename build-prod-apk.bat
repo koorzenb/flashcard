@@ -37,12 +37,12 @@ exit /b
 :continueBuild
     if not exist "%OUTPUT_FOLDER%" mkdir "%OUTPUT_FOLDER%"
 
-    call flutter doctor -v > flutter-doctor-win.txt 
-    call flutter pub outdated >> flutter-doctor-win.txt
+    call fvm flutter doctor -v > flutter-doctor-win.txt 
+    call fvm flutter pub outdated >> flutter-doctor-win.txt
 
-    @REM for /F "usebackq delims=" %%A in (`define_env -f .env.prod --no-generate ^| sed -r "s/--dart-define=/--dart-define /g"`) do call flutter build apk --release -v -t lib/main_prod.dart --obfuscate --split-debug-info=./debug-info %%A
-    @REM  call flutter build apk --release -v -t lib/main_prod.dart --obfuscate --split-debug-info=./debug-info //-v = verbose and -t = target lib/main_prod.dart instead of default lib/main.dart
-    call flutter build apk --release -t lib/main_prod.dart --obfuscate --split-debug-info=./debug-info
+    @REM for /F "usebackq delims=" %%A in (`define_env -f .env.prod --no-generate ^| sed -r "s/--dart-define=/--dart-define /g"`) do call fvm flutter build apk --release -v -t lib/main_prod.dart --obfuscate --split-debug-info=./debug-info %%A
+    @REM  call fvm flutter build apk --release -v -t lib/main_prod.dart --obfuscate --split-debug-info=./debug-info //-v = verbose and -t = target lib/main_prod.dart instead of default lib/main.dart
+    call fvm flutter build apk --release -t lib/main_prod.dart --obfuscate --split-debug-info=./debug-info
 
     echo.
 
