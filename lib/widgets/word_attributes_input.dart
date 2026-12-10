@@ -6,8 +6,9 @@ import '../models/word_attributes.dart';
 /// Input control for a word's grammatical attributes.
 ///
 /// Presents gender and number (singular/plural) as two icon-led
-/// [SegmentedButton]s. Defaults come from [WordAttributes.blank]
-/// (neutral + singular) when the parent seeds it with a blank value.
+/// [SegmentedButton]s. A blank value ([WordAttributes.blank]) starts with no
+/// gender selected and singular. Once a gender is picked it can be switched
+/// between masculine and feminine but not cleared.
 class WordAttributesInput extends StatelessWidget {
   /// The leading icon size applied by the surrounding [TextFormField]s.
   ///
@@ -53,28 +54,37 @@ class WordAttributesInput extends StatelessWidget {
     );
   }
 
-  /// Gender picker: Masculine, Feminine, Neutral.
+  /// Gender picker: Masculine, Feminine. Starts unselected for a word with no
+  /// gender; tapping the selected segment again keeps it selected.
   SegmentedButton<Gender> _genderButton() {
+    final gender = attributes.gender;
     return SegmentedButton<Gender>(
       segments: [
-        for (final gender in Gender.values)
+        for (final option in Gender.values)
           ButtonSegment(
-            value: gender,
+            value: option,
             icon: Text(
-              gender.symbol,
+              option.symbol,
               style: const TextStyle(fontSize: _genderSymbolFontSize),
             ),
-            label: Text(gender.label),
+            label: Text(option.label),
           ),
       ],
-      selected: {attributes.gender},
-      onSelectionChanged:
-          (selection) => onChanged(
-            WordAttributes(
-              gender: selection.first,
-              isPlural: attributes.isPlural,
-            ),
+      selected: {if (gender != null) gender},
+      emptySelectionAllowed: true,
+      onSelectionChanged: (selection) {
+        // An empty selection means the selected segment was tapped again.
+        // Ignore it so a chosen gender can't be cleared.
+        if (selection.isEmpty) {
+          return;
+        }
+        onChanged(
+          WordAttributes(
+            gender: selection.first,
+            isPlural: attributes.isPlural,
           ),
+        );
+      },
     );
   }
 

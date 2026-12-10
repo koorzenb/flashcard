@@ -50,11 +50,11 @@ void main() {
       expect(word.attributes.isPlural, isTrue);
     });
 
-    test('blank attributes default to neutral + singular', () {
+    test('blank attributes default to no gender + singular', () {
       final word = Word(native: 'x', pronunciation: '', translation: '');
 
       expect(word.attributes, const WordAttributes.blank());
-      expect(word.attributes.gender, Gender.neutral);
+      expect(word.attributes.gender, isNull);
       expect(word.attributes.isPlural, isFalse);
       expect(
         Word.fromJson(word.toJson()).attributes,
