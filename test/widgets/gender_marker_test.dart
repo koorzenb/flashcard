@@ -99,6 +99,18 @@ void main() {
         60,
         reason: 'the stripe matches the row height',
       );
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byType(GenderStripe),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .height,
+        60 - 2 * GenderStripe.verticalInset,
+        reason: 'the bar is inset at the top and bottom',
+      );
       expect(find.text('x'), findsOneWidget, reason: 'content still renders');
     });
   });
