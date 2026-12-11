@@ -72,6 +72,9 @@ class GenderPill extends StatelessWidget {
 class GenderStripe extends StatelessWidget {
   static const double stripeWidth = 4.0;
 
+  /// Space kept clear above and below the bar.
+  static const double verticalInset = 4.0;
+
   final Gender? gender;
 
   const GenderStripe({required this.gender, super.key});
@@ -79,9 +82,17 @@ class GenderStripe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: SizedBox(
-        width: stripeWidth,
-        child: ColoredBox(color: gender?.color ?? Colors.transparent),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          verticalInset,
+          verticalInset,
+          0,
+          verticalInset,
+        ),
+        child: SizedBox(
+          width: stripeWidth,
+          child: ColoredBox(color: gender?.color ?? Colors.transparent),
+        ),
       ),
     );
   }
