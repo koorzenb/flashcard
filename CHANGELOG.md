@@ -1,8 +1,24 @@
-## [0.37.1] - 2026-12-11
+## [0.37.3] - 2026-12-11
   
 ### Fix
   
 - Fix Android 12+ splash/launcher icon showing white ring (adaptive icon + Android 12 splash config)
+
+## [0.37.2] - 2026-12-11
+  
+### Docs
+  
+- add CLAUDE.md for project guidance and architecture overview
+
+## [0.37.1] - 2026-12-11
+  
+### Docs
+  
+- update cSpell configuration with additional words for improved spell checking
+
+
+<!-- markdownlint-disable MD024 -->
+# CHANGELOG
 
 ## [0.37.0] - 2026-12-10
   
@@ -124,7 +140,6 @@ Address code-review findings #1,#2,#3,#5: replace magic numbers with named const
 
 - Implement Firestore backfill and migration logic
 
-
 ## [0.22.0] - 2026-10-23
   
 ### Enhancement
@@ -223,7 +238,6 @@ Refactor word attributes handling and improve code formatting
 
 - add Product Requirements Document (PRD) for Kards app
 
-
 ## 0.12.0
 
 ### Docs
@@ -289,8 +303,6 @@ Co-authored-by: Copilot <copilot@github.com>
 ### Chore
 
 - Implemented auto semver update
-
-# CHANGELOG
 
 ## 0.0.0 (2023-07-01)
 
@@ -377,7 +389,7 @@ Co-authored-by: Copilot <copilot@github.com>
 - Update build script to no longer need .env files
 - Added Github Action CI/CD
 
-# 0.3.0
+## 0.3.0
 
 ## Feature
 

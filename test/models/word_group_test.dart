@@ -34,11 +34,10 @@ void main() {
       final groups = WordGroup.fromWords([masculine, feminine, sleep]);
 
       expect(groups.length, 2, reason: 'the two reading forms are one group');
-      expect(
-        groups.first.forms,
-        [masculine, feminine],
-        reason: 'forms keep their list order within the group',
-      );
+      expect(groups.first.forms, [
+        masculine,
+        feminine,
+      ], reason: 'forms keep their list order within the group');
       expect(groups.last.forms, [sleep], reason: 'unlinked word stands alone');
     });
 
@@ -53,11 +52,10 @@ void main() {
 
       final groups = WordGroup.fromWords([first, second]);
 
-      expect(
-        groups.single.forms,
-        [first, second],
-        reason: 'no gender is assumed to come first',
-      );
+      expect(groups.single.forms, [
+        first,
+        second,
+      ], reason: 'no gender is assumed to come first');
     });
 
     test('keeps forms together after the first form is deleted', () {
