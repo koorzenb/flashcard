@@ -12,6 +12,12 @@ class Word {
   String audioId;
   final bool isNew;
 
+  /// Links forms of the same meaning (e.g. masculine and feminine) together.
+  ///
+  /// Empty for a standalone word. A new form takes the [groupKey] of the word
+  /// it is added to, so the first word never needs rewriting.
+  final String groupId;
+
   Word({
     this.id = '',
     required this.native,
@@ -21,7 +27,12 @@ class Word {
     this.attributesRaw,
     this.audioId = '',
     this.isNew = false,
+    this.groupId = '',
   });
+
+  /// The key this word is grouped under: its [groupId] when linked to other
+  /// forms, otherwise its own [id].
+  String get groupKey => groupId.isNotEmpty ? groupId : id;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -32,6 +43,7 @@ class Word {
     'audioId': audioId,
     'isNew': isNew,
     'attributesRaw': attributesRaw,
+    'groupId': groupId,
   };
 
   static List<dynamic> arrayToJsonList(List<Word> words) {
@@ -56,6 +68,7 @@ class Word {
     audioId: _readString(json['audioId']),
     isNew: json['isNew'] == true,
     attributesRaw: json['attributesRaw'] as String?,
+    groupId: _readString(json['groupId']),
   );
 
   /// Reads a persisted string field, tolerating a missing, null or
@@ -118,7 +131,8 @@ class Word {
           attributes == other.attributes &&
           attributesRaw == other.attributesRaw &&
           audioId == other.audioId &&
-          isNew == other.isNew;
+          isNew == other.isNew &&
+          groupId == other.groupId;
 
   @override
   int get hashCode => Object.hash(
@@ -130,5 +144,6 @@ class Word {
     attributesRaw,
     audioId,
     isNew,
+    groupId,
   );
 }

@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 import '../logic/word_logic.dart';
 import '../models/word.dart';
+import '../models/word_group.dart';
 import '../screens/word_details_screen.dart';
 import '../services/firebase_service.dart';
 import '../services/flashcard_auth_service.dart';
@@ -44,6 +45,14 @@ class WordController extends GetxController {
 
   List<Word> get words => _words;
   List<Word> get filteredWords => _filteredWords;
+
+  /// The filtered words grouped by meaning. A search hit on any form brings
+  /// in the whole group, so linked forms always show together.
+  List<WordGroup> get filteredGroups =>
+      _filteredWords.isEmpty
+          ? const <WordGroup>[]
+          : WordGroup.matching(_words, _filteredWords);
+
   Word get currentWord => _currentWord;
 
   Future<void> deleteWord(Word word) async {

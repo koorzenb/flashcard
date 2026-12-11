@@ -222,4 +222,56 @@ void main() {
       expect(words[1].native, 'z');
     });
   });
+
+  group('Word groupId', () {
+    test('toJson() then fromJson() preserves groupId', () {
+      final word = Word(
+        id: 'f1',
+        native: 'קוראת',
+        pronunciation: 'ko-REH-t',
+        translation: '(she) is reading',
+        groupId: 'm1',
+      );
+
+      final restored = Word.fromJson(word.toJson());
+
+      expect(
+        restored.groupId,
+        'm1',
+        reason: 'groupId links forms and must survive storage',
+      );
+      expect(restored, word, reason: 'equality must include groupId');
+    });
+
+    test('a record without groupId loads as a standalone word', () {
+      final word = Word.fromJson({'id': 'doc1', 'native': 'x'});
+
+      expect(
+        word.groupId,
+        isEmpty,
+        reason: 'records saved before groupId existed have no group',
+      );
+      expect(
+        word.groupKey,
+        'doc1',
+        reason: 'a standalone word is grouped under its own id',
+      );
+    });
+
+    test('groupKey prefers groupId over id', () {
+      final word = Word(
+        id: 'f1',
+        native: '',
+        pronunciation: '',
+        translation: '',
+        groupId: 'm1',
+      );
+
+      expect(
+        word.groupKey,
+        'm1',
+        reason: 'a linked form is grouped under the shared groupId',
+      );
+    });
+  });
 }

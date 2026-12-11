@@ -63,6 +63,12 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (isUpdating && widget.word.id.isNotEmpty)
+            IconButton(
+              tooltip: 'Add another form',
+              onPressed: _addForm,
+              icon: const Icon(Icons.add_link, color: Colors.white),
+            ),
           IconButton(
             onPressed: () => WordController.instance.deleteWord(widget.word),
             icon: const Icon(Icons.delete, color: Colors.white),
@@ -179,6 +185,25 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
     setState(() => _hasAudio = true);
   }
 
+  /// Opens a blank form linked to this word, e.g. the feminine form of a
+  /// masculine verb or the other way round. The translation is pre-filled
+  /// to edit; the gender is left unset so the user picks it.
+  Future<void> _addForm() async {
+    await Get.to(
+      () => WordDetailsScreen(
+        title: 'Add Form',
+        word: Word(
+          native: '',
+          pronunciation: '',
+          translation: widget.word.translation,
+          groupId: widget.word.groupKey,
+          isNew: true,
+        ),
+      ),
+      preventDuplicates: false,
+    );
+  }
+
   Future<void> _saveWord() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _isLoading = true);
@@ -191,6 +216,7 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
         attributes: _attributes,
         isNew: widget.word.isNew,
         audioId: _hasAudio ? _tempAudioId : '',
+        groupId: widget.word.groupId,
       ),
     );
     WritingController.instance.updateCurrentWord(WordController.instance.words);
