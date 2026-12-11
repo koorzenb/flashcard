@@ -1,3 +1,9 @@
+## [0.37.2] - 2026-12-11
+  
+### Docs
+  
+- add CLAUDE.md for project guidance and architecture overview
+
 ## [0.37.1] - 2026-12-11
   
 ### Docs
