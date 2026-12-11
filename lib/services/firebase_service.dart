@@ -137,6 +137,7 @@ class FirebaseService {
             'pronunciation': word.pronunciation,
             'translation': word.translation,
             'attributes': word.attributes.toJson(),
+            'groupId': word.groupId,
           });
 
       return Word(
@@ -145,6 +146,7 @@ class FirebaseService {
         pronunciation: word.pronunciation,
         translation: word.translation,
         attributes: word.attributes,
+        groupId: word.groupId,
       );
     } catch (e) {
       return null;
@@ -194,6 +196,7 @@ class FirebaseService {
           'pronunciation': word.pronunciation,
           'translation': word.translation,
           'attributes': word.attributes.toJson(),
+          'groupId': word.groupId,
         });
   }
 

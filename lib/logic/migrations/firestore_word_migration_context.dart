@@ -165,5 +165,6 @@ class FirestoreWordMigrationContext implements MigrationContext {
     'attributes': word.attributes.toJson(),
     'audioId': word.audioId,
     'isNew': word.isNew,
+    'groupId': word.groupId,
   };
 }

@@ -29,43 +29,89 @@ void main() {
   });
 
   group('GenderStripe', () {
-    BoxDecoration? decorationOf(WidgetTester tester) {
-      final boxes = find.descendant(
-        of: find.byType(GenderStripe),
-        matching: find.byType(DecoratedBox),
-      );
-      if (boxes.evaluate().isEmpty) {
-        return null;
-      }
-      return tester.widget<DecoratedBox>(boxes.first).decoration
-          as BoxDecoration;
-    }
+    Color? colourOf(WidgetTester tester) => tester
+        .widget<ColoredBox>(
+          find.descendant(
+            of: find.byType(GenderStripe),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .color;
 
-    testWidgets('draws a coloured leading stripe for a gender', (tester) async {
+    testWidgets('paints the gender colour', (tester) async {
       await tester.pumpWidget(
-        _wrap(const GenderStripe(gender: Gender.female, child: Text('x'))),
+        _wrap(
+          const SizedBox(
+            height: 40,
+            child: GenderStripe(gender: Gender.female),
+          ),
+        ),
       );
 
-      final border = decorationOf(tester)?.border as BorderDirectional?;
       expect(
-        border?.start.color,
+        colourOf(tester),
         Gender.female.color,
         reason: 'the stripe uses the gender colour',
       );
       expect(
-        border?.start.width,
+        tester.getSize(find.byType(GenderStripe)).width,
         GenderStripe.stripeWidth,
         reason: 'the stripe has the configured width',
       );
     });
 
-    testWidgets('adds no stripe without a gender', (tester) async {
+    testWidgets('keeps its width but is transparent without a gender', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _wrap(const GenderStripe(gender: null, child: Text('x'))),
+        _wrap(const SizedBox(height: 40, child: GenderStripe(gender: null))),
       );
 
-      expect(decorationOf(tester), isNull, reason: 'no border for no gender');
-      expect(find.text('x'), findsOneWidget, reason: 'child still renders');
+      expect(
+        colourOf(tester),
+        Colors.transparent,
+        reason: 'nothing visible for no gender',
+      );
+      expect(
+        tester.getSize(find.byType(GenderStripe)).width,
+        GenderStripe.stripeWidth,
+        reason: 'the slot is reserved so rows line up',
+      );
+    });
+  });
+
+  group('StripedRow', () {
+    testWidgets('stretches the stripe to the content height', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Align(
+            alignment: Alignment.topLeft,
+            child: StripedRow(
+              stripe: GenderStripe(gender: Gender.male),
+              child: SizedBox(height: 60, child: Text('x')),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(GenderStripe)).height,
+        60,
+        reason: 'the stripe matches the row height',
+      );
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byType(GenderStripe),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .height,
+        60 - 2 * GenderStripe.verticalInset,
+        reason: 'the bar is inset at the top and bottom',
+      );
+      expect(find.text('x'), findsOneWidget, reason: 'content still renders');
     });
   });
 }
