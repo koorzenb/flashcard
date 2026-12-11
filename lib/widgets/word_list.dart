@@ -30,10 +30,7 @@ class WordList extends StatelessWidget {
                 itemBuilder:
                     (context, index) => Column(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: WordGroupTile(group: groups[index]),
-                        ),
+                        WordGroupTile(group: groups[index]),
                         const Divider(thickness: 1, color: Colors.grey),
                       ],
                     ),
