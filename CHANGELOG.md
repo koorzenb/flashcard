@@ -2,7 +2,7 @@
   
 ### Fix
   
-- Fixed Android 12+ splash/launcher icon showing a white ring
+- Fix Android 12+ splash/launcher icon showing white ring (adaptive icon + Android 12 splash config)
 
 ## [0.37.2] - 2026-12-11
   
