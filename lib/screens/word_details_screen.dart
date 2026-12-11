@@ -188,8 +188,12 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
   /// Opens a blank form linked to this word, e.g. the feminine form of a
   /// masculine verb or the other way round. The translation is pre-filled
   /// to edit; the gender is left unset so the user picks it.
+  ///
+  /// Once the new form is saved this screen closes too, so the user lands
+  /// back on whichever screen opened it (the word list, or a flash card).
+  /// Leaving the new form without saving returns here as usual.
   Future<void> _addForm() async {
-    await Get.to(
+    final addedForm = await Get.to<Word>(
       () => WordDetailsScreen(
         title: 'Add Form',
         word: Word(
@@ -202,25 +206,29 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
       ),
       preventDuplicates: false,
     );
+    if (addedForm != null && mounted) {
+      Get.back();
+    }
   }
 
   Future<void> _saveWord() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _isLoading = true);
-    await WordController.instance.saveWord(
-      Word(
-        id: widget.word.id,
-        native: _nativeTextController.text,
-        pronunciation: _pronunciationTextController.text,
-        translation: _translationTextController.text,
-        attributes: _attributes,
-        isNew: widget.word.isNew,
-        audioId: _hasAudio ? _tempAudioId : '',
-        groupId: widget.word.groupId,
-      ),
+    final savedWord = Word(
+      id: widget.word.id,
+      native: _nativeTextController.text,
+      pronunciation: _pronunciationTextController.text,
+      translation: _translationTextController.text,
+      attributes: _attributes,
+      isNew: widget.word.isNew,
+      audioId: _hasAudio ? _tempAudioId : '',
+      groupId: widget.word.groupId,
     );
+    await WordController.instance.saveWord(savedWord);
     WritingController.instance.updateCurrentWord(WordController.instance.words);
     setState(() => _isLoading = false);
-    Get.back();
+    // The saved word is the result, so the screen that opened this one knows
+    // a save happened (and the flash card can show the updated word).
+    Get.back(result: savedWord);
   }
 }
