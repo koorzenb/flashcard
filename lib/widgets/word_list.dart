@@ -65,8 +65,8 @@ class WordGroupTile extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!group.hasMultipleForms) {
       final word = group.forms.first;
-      return GenderStripe(
-        gender: word.attributes.gender,
+      return StripedRow(
+        stripe: GenderStripe(gender: word.attributes.gender),
         child: ListTile(
           onTap: () => _openDetails(word),
           trailing: GenderPill(gender: word.attributes.gender),
@@ -89,8 +89,8 @@ class WordGroupTile extends StatelessWidget {
         for (final word in group.forms)
           Padding(
             padding: const EdgeInsets.only(left: _formIndent),
-            child: GenderStripe(
-              gender: word.attributes.gender,
+            child: StripedRow(
+              stripe: GenderStripe(gender: word.attributes.gender),
               child: ListTile(
                 dense: true,
                 onTap: () => _openDetails(word),

@@ -64,31 +64,49 @@ class GenderPill extends StatelessWidget {
   }
 }
 
-/// Wraps [child] with a thin coloured stripe along its leading edge.
+/// A thin vertical bar in the gender's colour.
 ///
-/// When [gender] is `null` the child is returned untouched: no stripe and no
-/// reserved space.
+/// A leaf: it only paints, and it has no child. It always takes
+/// [stripeWidth], drawing nothing visible when [gender] is `null`, so rows
+/// with and without a gender line up. Place it with [StripedRow].
 class GenderStripe extends StatelessWidget {
   static const double stripeWidth = 4.0;
 
   final Gender? gender;
-  final Widget child;
 
-  const GenderStripe({required this.gender, required this.child, super.key});
+  const GenderStripe({required this.gender, super.key});
 
   @override
   Widget build(BuildContext context) {
-    final gender = this.gender;
-    if (gender == null) {
-      return child;
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          start: BorderSide(color: gender.color, width: stripeWidth),
-        ),
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: stripeWidth,
+        child: ColoredBox(color: gender?.color ?? Colors.transparent),
       ),
-      child: child,
+    );
+  }
+}
+
+/// Lays out a [stripe] along the leading edge of [child], stretched to the
+/// child's height.
+///
+/// Owns the layout only: neither the stripe nor the content knows about the
+/// other. The row is only as wide as its content needs, so a shrink-wrapped
+/// card stays compact, while a list tile still fills the width it is given.
+class StripedRow extends StatelessWidget {
+  final Widget stripe;
+  final Widget child;
+
+  const StripedRow({required this.stripe, required this.child, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [stripe, Flexible(child: child)],
+      ),
     );
   }
 }

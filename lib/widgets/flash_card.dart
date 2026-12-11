@@ -72,8 +72,10 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
           child: Card(
             elevation: 5,
             clipBehavior: Clip.antiAlias,
-            child: GenderStripe(
-              gender: widget.displayedWord.attributes.gender,
+            child: StripedRow(
+              stripe: GenderStripe(
+                gender: widget.displayedWord.attributes.gender,
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
