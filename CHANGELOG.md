@@ -1,3 +1,9 @@
+## [0.37.4] - 2026-12-16
+  
+### Fix
+  
+- Search ignores niqqud, so searching חושב finds חוֹשֵׁב (and the other way round); English search is no longer case-sensitive
+
 ## [0.37.3] - 2026-12-11
   
 ### Fix
