@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../logic/search_text.dart';
 import '../logic/word_logic.dart';
 import '../models/word.dart';
 import '../models/word_group.dart';
@@ -108,10 +109,7 @@ class WordController extends GetxController {
         _words
             .where(
               (word) =>
-                  word.translation.contains(text) ||
-                  word.translation.startsWith(text) ||
-                  word.native.contains(text) ||
-                  word.native.startsWith(text),
+                  SearchText.matches(text, [word.translation, word.native]),
             )
             .toList();
     update();
