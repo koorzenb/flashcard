@@ -6,7 +6,7 @@ FlashCard is an Android-only Flutter app for practising vocabulary (primarily He
 
 ## Commands
 
-Flutter is pinned through FVM (`.fvmrc`, also hard-coded in `.vscode/settings.json` and `.github/workflows/flutter-ci.yml`; change all three together).
+Flutter is managed with FVM. The tracked pin is `dart.flutterSdkPath` in `.vscode/settings.json` (the README points there), and `.github/workflows/flutter-ci.yml` hard-codes the same version; change both together. `.fvmrc` and `.fvm/` are gitignored, so a local `.fvmrc` can disagree with the tracked pin.
 
 ```bash
 fvm flutter pub get
@@ -18,8 +18,10 @@ fvm flutter run -t lib/main_prod.dart
 ```
 
 - There is no `lib/main.dart`, so always pass `-t lib/main_prod.dart`. `main_dev.dart` is entirely commented out; the only runnable configuration talks to the **production** Firebase project.
-- Android builds need `android/app/google-services.json`, which is gitignored.
-- `build-prod-apk.bat` (Windows) builds the obfuscated release APK into `release/<version>/`. It takes the version from `set-build-env.bat`, so keep that in step with `version:` in `pubspec.yaml`.
+- Android builds do not need `android/app/google-services.json`: the Google Services Gradle plugin is not applied, and Firebase is configured from `lib/firebase_options_prod.dart`.
+- The Gradle wrapper is 8.13, which cannot run on Java 25 (bundled with recent Android Studio). Point Flutter at JDK 21 with `fvm flutter config --jdk-dir=<path>`.
+- `build-prod-apk.bat` (Windows) builds the obfuscated release APK into `release/<version>/`. It takes the version from `set-build-env.bat`, so keep that in step with `version:` in `pubspec.yaml`. It calls plain `flutter`, not `fvm flutter`, and overwrites the tracked `flutter-doctor-win.txt`.
+- The launcher icon and splash are generated from `assets/icons/` by `flutter_launcher_icons` / `flutter_native_splash` (config in `pubspec.yaml`; see the README). Never hand-edit the generated files under `android/app/src/main/res`.
 - User-facing changes get an entry in `CHANGELOG.md`.
 
 ## Architecture
@@ -32,7 +34,7 @@ State management and navigation are GetX (`GetxController`, `GetBuilder`, `Get.t
 
 **Adding a field to `Word`** means touching every place that copies words field by field: `Word` itself (`toJson`, `fromJson`, `==`, `hashCode`), `FirebaseService.addWord`/`updateWord`, `FirestoreWordMigrationContext.wordToDocument`, `AttributesMigration.run`, and `WordDetailsScreen`. There is no `copyWith`, and a missed spot silently drops the field.
 
-**Word forms.** Masculine/feminine forms of one meaning are separate `Word`s linked by `groupId`, which holds the first word's id; the first word keeps an empty `groupId`. Always group by `Word.groupKey`, never `groupId`. `WordGroup` does the grouping for the list, and a search hit on one form returns the whole group.
+**Word forms.** Masculine/feminine forms of one meaning are separate `Word`s linked by `groupId`, which holds the first word's id; the first word keeps an empty `groupId`. Always group by `Word.groupKey`, never `groupId`. `WordGroup` does the grouping for the list, and a search hit on one form returns the whole group. Search compares through `SearchText.matches`, which strips niqqud and case on both sides; route any new text comparison through it.
 
 **Practice queue.** `WordLogic` is a singleton whose static unread-word list is shared by Reading and Writing. Writing only uses words with a non-empty `audioId`.
 

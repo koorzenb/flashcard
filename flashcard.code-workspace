@@ -11,6 +11,6 @@
     }
   ],
   "settings": {
-    "dart.flutterSdkPath": ".fvm/versions/3.38.6"
+    "dart.flutterSdkPath": ".fvm/versions/3.47.1"
   }
 }

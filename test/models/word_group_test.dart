@@ -104,11 +104,10 @@ void main() {
 
       final groups = WordGroup.matching(all, [feminine]);
 
-      expect(
-        groups.single.forms,
-        [masculine, feminine],
-        reason: 'search shows every form of a matched meaning',
-      );
+      expect(groups.single.forms, [
+        masculine,
+        feminine,
+      ], reason: 'search shows every form of a matched meaning');
     });
 
     test('no matches gives no groups', () {

@@ -1,3 +1,9 @@
+## [0.37.5] - 2026-12-23
+  
+### Fix
+  
+- Update Gradle wrapper and Android plugin versions
+
 ## [0.37.4] - 2026-12-16
   
 ### Fix
