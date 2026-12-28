@@ -3,9 +3,11 @@ import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../controllers/app_controller.dart';
 import '../screens/home_screen.dart';
 import '../storage/auth_storage.dart';
 import '../utilities/utilities.dart';
+import '../widgets/flashcard_snackbar.dart';
 
 class FlashcardAuthService extends GetxController {
   static FlashcardAuthService get getOrPut {
@@ -42,7 +44,7 @@ class FlashcardAuthService extends GetxController {
           AuthStorage.box.username = extractUsername(currentUser.email!);
 
           debugPrint('User ID: ${userId.value}');
-          await Get.to(() => HomeScreen());
+          await _openHome(currentUser);
         }),
         AuthStateChangeAction<Uninitialized>((context, state) async {
           debugPrint('Uninitialized');
@@ -71,10 +73,24 @@ class FlashcardAuthService extends GetxController {
           AuthStorage.box.userId = currentUser.uid;
           AuthStorage.box.username = extractUsername(currentUser.email!);
 
-          await Get.to(() => HomeScreen());
+          await _openHome(currentUser);
         }),
       ],
     );
+  }
+
+  /// Opens the home screen once the user's word data and controllers exist.
+  Future<void> _openHome(User user) async {
+    try {
+      await AppController.instance.ensureUserDataReady(user);
+    } catch (e) {
+      debugPrint('Loading user data failed: ${e.runtimeType}');
+      FlashcardSnackbar.showSnackBar(
+        'Could not load your words. Please try again.',
+      );
+      return;
+    }
+    await Get.to(() => HomeScreen());
   }
 
   void signOut() {

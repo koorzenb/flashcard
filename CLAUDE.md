@@ -19,7 +19,7 @@ fvm flutter run -t lib/main_prod.dart
 
 - There is no `lib/main.dart`, so always pass `-t lib/main_prod.dart`. `main_dev.dart` is entirely commented out; the only runnable configuration talks to the **production** Firebase project.
 - Android builds do not need `android/app/google-services.json`: the Google Services Gradle plugin is not applied, and Firebase is configured from `lib/firebase_options_prod.dart`.
-- The Gradle wrapper is 8.13, which cannot run on Java 25 (bundled with recent Android Studio). Point Flutter at JDK 21 with `fvm flutter config --jdk-dir=<path>`.
+- The Gradle wrapper is 9.1.0 (AGP 8.13.2), so builds run on Java 17-25, including the JDK 25 bundled with recent Android Studio. Gradle 8.x cannot run on Java 25.
 - `build-prod-apk.bat` (Windows) builds the obfuscated release APK into `release/<version>/`. It takes the version from `set-build-env.bat`, so keep that in step with `version:` in `pubspec.yaml`. It calls plain `flutter`, not `fvm flutter`, and overwrites the tracked `flutter-doctor-win.txt`.
 - The launcher icon and splash are generated from `assets/icons/` by `flutter_launcher_icons` / `flutter_native_splash` (config in `pubspec.yaml`; see the README). Never hand-edit the generated files under `android/app/src/main/res`.
 - User-facing changes get an entry in `CHANGELOG.md`.

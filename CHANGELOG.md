@@ -1,3 +1,9 @@
+## [0.37.6] - 2026-12-28
+  
+### Fix
+  
+- Fix crash on the home screen right after signing in for the first time
+
 ## [0.37.5] - 2026-12-23
   
 ### Fix

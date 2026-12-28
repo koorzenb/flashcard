@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get/get.dart';
 import '../app_settings.dart';
 import '../logic/migrations/firestore_backfill.dart';
 import '../logic/migrations/hive_word_migration_context.dart';
@@ -39,7 +40,7 @@ class AppController {
 
   User? _currentUser;
   StreamSubscription<User?>? _authSubscription;
-  bool _isInitializing = false;
+  Future<void>? _initInProgress;
 
   AppController._internal();
 
@@ -63,10 +64,10 @@ class AppController {
       controller._currentUser = user;
       if (user != null &&
           !WordStorage.isInitialized &&
-          !controller._isInitializing) {
+          controller._initInProgress == null) {
         // User signed in and app data not initialized yet. This is safety check to ensure that we don't initialize app data multiple times if the auth state changes while the app is running.
         // Note: _init is async but we don't await here since this is a stream listener
-        // The _isInitializing flag prevents concurrent initialization attempts
+        // _initInProgress prevents concurrent initialization attempts
         controller._init(user);
       } else if (user == null && WordStorage.isInitialized) {
         // User signed out, clean up app data
@@ -96,42 +97,54 @@ class AppController {
     MainAppStorage.box.displayedWelcomeScreen = true;
   }
 
-  Future<void> _init(User user) async {
-    if (_isInitializing) {
-      return; // Prevent concurrent initialization
+  /// Completes once [user]'s data and controllers are ready.
+  ///
+  /// Screens that read [WordController] must not be opened before this
+  /// completes. The auth listener normally starts the initialization; this
+  /// joins that run, or starts one if the listener has not fired yet.
+  Future<void> ensureUserDataReady(User user) async {
+    if (_initInProgress == null && Get.isRegistered<WordController>()) return;
+    await _init(user);
+  }
+
+  /// Initializes the user's data. Concurrent callers share a single run.
+  Future<void> _init(User user) {
+    return _initInProgress ??= _runInit(user).whenComplete(() {
+      _initInProgress = null;
+    });
+  }
+
+  Future<void> _runInit(User user) async {
+    // The controllers created below fetch words for this id, and the auth
+    // listener can get here before the sign-in screen has set it.
+    FlashcardAuthService.getOrPut.userId.value = user.uid;
+
+    // Use persisted username if available, otherwise extract from email
+    String username = AuthStorage.box.username;
+    if (username.isEmpty && user.email != null) {
+      username = extractUsername(user.email!);
+      AuthStorage.box.username = username;
     }
 
-    _isInitializing = true;
-    try {
-      // Use persisted username if available, otherwise extract from email
-      String username = AuthStorage.box.username;
-      if (username.isEmpty && user.email != null) {
-        username = extractUsername(user.email!);
-        AuthStorage.box.username = username;
-      }
+    await WordStorage.init(username.isEmpty ? user.uid : username);
 
-      await WordStorage.init(username.isEmpty ? user.uid : username);
+    // Run the data migrations for this user's word box BEFORE the word
+    // list is read into the controller. Otherwise the controller would read
+    // un-migrated data into `_words` and write it back, re-contaminating
+    // the box.
+    await WordMigrationBootstrap.run();
 
-      // Run the data migrations for this user's word box BEFORE the word
-      // list is read into the controller. Otherwise the controller would read
-      // un-migrated data into `_words` and write it back, re-contaminating
-      // the box.
-      await WordMigrationBootstrap.run();
-
-      // Launch the Firestore backfill as a non-blocking background task.
-      // It must not delay first paint or block the UI on network latency.
-      // On failure, the error type is logged and the version marker is left
-      // unchanged so the backfill retries on the next sign-in.
-      if (user.uid.isNotEmpty) {
-        unawaited(_runCloudBackfill(user.uid));
-      }
-
-      WordController.create();
-      WritingController.create();
-      await SoundController.init();
-    } finally {
-      _isInitializing = false;
+    // Launch the Firestore backfill as a non-blocking background task.
+    // It must not delay first paint or block the UI on network latency.
+    // On failure, the error type is logged and the version marker is left
+    // unchanged so the backfill retries on the next sign-in.
+    if (user.uid.isNotEmpty) {
+      unawaited(_runCloudBackfill(user.uid));
     }
+
+    WordController.create();
+    WritingController.create();
+    await SoundController.init();
   }
 
   /// Runs the Firestore backfill in the background. Errors are logged but
