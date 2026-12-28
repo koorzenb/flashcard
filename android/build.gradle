@@ -5,9 +5,13 @@ allprojects {
     }
 }
 
-rootProject.buildDir = '../build'
+// Build output goes to <project root>/build (where Flutter expects it), and each
+// subproject to build/<name>. Uses layout.buildDirectory: the old buildDir API is
+// deprecated in Gradle 9.
+def newBuildDir = rootProject.layout.projectDirectory.dir("../build")
+rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
 subprojects {
     project.evaluationDependsOn(':app')
@@ -17,7 +21,7 @@ subprojects {
 // subprojects (e.g. :jni, :flutter_sound, :permission_handler_android) that the
 // Flutter Gradle Plugin wires in as local Gradle modules -- with -source/-target
 // 17. They ship with the Java-8 default, and compiling Java-8 sources under JDK
-// 21 (used by Gradle 8.12 / AGP 8.7) prints "source value 8 is obsolete" and
+// 21+ (Gradle 9.1 / AGP 9.0 run on JDK 17-25) prints "source value 8 is obsolete" and
 // "deprecated support for compiling with source/target version 8". Setting the
 // task-level source/target to 17 (which javac honors directly) removes those
 // advisories. -Xlint:-options is added too, as javac's prescribed remedy in case
@@ -31,5 +35,5 @@ subprojects {
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }

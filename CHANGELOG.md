@@ -1,3 +1,27 @@
+## [0.37.7] - 2026-12-28
+  
+### Fix
+  
+- Update Android Gradle plugin and Kotlin versions to clear the build warnings
+
+## [0.37.6] - 2026-12-28
+  
+### Fix
+  
+- Fix crash on the home screen right after signing in for the first time
+
+## [0.37.5] - 2026-12-23
+  
+### Fix
+  
+- Update Gradle wrapper and Android plugin versions
+
+## [0.37.4] - 2026-12-16
+  
+### Fix
+  
+- Search ignores niqqud, so searching חושב finds חוֹשֵׁב (and the other way round); English search is no longer case-sensitive
+
 ## [0.37.3] - 2026-12-11
   
 ### Fix
