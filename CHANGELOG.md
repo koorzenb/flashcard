@@ -1,3 +1,9 @@
+## [0.37.7] - 2026-12-28
+  
+### Fix
+  
+- Update Android Gradle plugin and Kotlin versions to clear the build warnings
+
 ## [0.37.6] - 2026-12-28
   
 ### Fix

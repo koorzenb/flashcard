@@ -1,4 +1,4 @@
-[√] Flutter (Channel stable, 3.47.1, on Microsoft Windows [Version 10.0.26300.10251], locale en-CA) [1,108ms]
+[√] Flutter (Channel stable, 3.47.1, on Microsoft Windows [Version 10.0.26300.10251], locale en-CA) [415ms]
     • Flutter version 3.47.1 on channel stable at C:\Users\koorz\fvm\versions\3.47.1
     • Upstream repository https://github.com/flutter/flutter.git
     • Framework revision 6655482ec0 (4 months ago), 2026-08-19 10:07:23 -0700
@@ -7,9 +7,9 @@
     • DevTools version 2.60.0
     • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-native-assets, enable-record-use, enable-swift-package-manager, omit-legacy-version-file, enable-lldb-debugging, enable-uiscene-migration
 
-[√] Windows Version (Windows 11 or higher, 26H2, 2009) [4.2s]
+[√] Windows Version (Windows 11 or higher, 26H2, 2009) [1,774ms]
 
-[!] Android toolchain - develop for Android devices (Android SDK version 36.0.0) [1,484ms]
+[!] Android toolchain - develop for Android devices (Android SDK version 36.0.0) [891ms]
     • Android SDK at C:\Users\koorz\AppData\Local\Android\sdk
     • Emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
     X cmdline-tools component is missing.
@@ -20,20 +20,21 @@
       Run `flutter doctor --android-licenses` to accept the SDK licenses.
       See https://flutter.dev/to/windows-android-setup for more details.
 
-[√] Chrome - develop for the web [238ms]
+[√] Chrome - develop for the web [18ms]
     • Chrome at C:\Program Files\Google\Chrome\Application\chrome.exe
 
-[X] Visual Studio - develop Windows apps [231ms]
+[X] Visual Studio - develop Windows apps [16ms]
     X Visual Studio not installed; this is necessary to develop Windows apps.
       Download at https://visualstudio.microsoft.com/downloads/.
       Please install the "Desktop development with C++" workload, including all of its default components
 
-[√] Connected device (3 available) [1,458ms]
-    • Windows (desktop) • windows • windows-x64    • Microsoft Windows [Version 10.0.26300.10251]
-    • Chrome (web)      • chrome  • web-javascript • Google Chrome 159.0.8154.113
-    • Edge (web)        • edge    • web-javascript • Microsoft Edge 159.0.4402.78
+[√] Connected device (4 available) [709ms]
+    • sdk gphone64 x86 64 (mobile) • emulator-5554 • android-x64    • Android 17 (API 37) (emulator)
+    • Windows (desktop)            • windows       • windows-x64    • Microsoft Windows [Version 10.0.26300.10251]
+    • Chrome (web)                 • chrome        • web-javascript • Google Chrome 159.0.8154.113
+    • Edge (web)                   • edge          • web-javascript • Microsoft Edge 159.0.4402.78
 
-[√] Network resources [1,152ms]
+[√] Network resources [540ms]
     • All expected network resources are available.
 
 ! Doctor found issues in 2 categories.
@@ -129,9 +130,9 @@ window_to_front                        -          -           *0.0.4      1.0.0
 xml                                    *6.6.1     *7.0.1      *7.0.1      7.4.0    
 
 transitive dev_dependencies:          
-archive                                *4.7.1     4.8.0       4.8.0       4.8.0    
+archive                                *4.7.1     4.8.3       4.8.3       4.8.3    
 cli_util                               *0.4.2     *0.4.2      *0.4.2      0.6.2    
-image                                  *4.13.1    4.14.0      4.14.0      4.14.0   
+image                                  *4.13.1    4.15.1      4.15.1      4.15.1   
 test_api                               *0.7.12    *0.7.12     *0.7.12     0.7.16   
 
 33 upgradable dependencies are locked (in pubspec.lock) to older versions.
