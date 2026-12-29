@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 
 class Themes {
+  static final _colorScheme = ColorScheme.fromSeed(
+    seedColor: Colors.lightBlue.shade300,
+  );
+
   static final primary = ThemeData(
-    colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue.shade300),
+    colorScheme: _colorScheme,
+    // Titles are white, so every app bar needs the coloured background.
+    appBarTheme: AppBarTheme(
+      backgroundColor: _colorScheme.primary,
+      foregroundColor: Colors.white,
+    ),
     textTheme: TextTheme(
       titleLarge: TextStyle(
         color: Colors.white,

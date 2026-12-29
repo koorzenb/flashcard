@@ -36,7 +36,9 @@ State management and navigation are GetX (`GetxController`, `GetBuilder`, `Get.t
 
 **Word forms.** Masculine/feminine forms of one meaning are separate `Word`s linked by `groupId`, which holds the first word's id; the first word keeps an empty `groupId`. Always group by `Word.groupKey`, never `groupId`. `WordGroup` does the grouping for the list, and a search hit on one form returns the whole group. Search compares through `SearchText.matches`, which strips niqqud and case on both sides; route any new text comparison through it.
 
-**Practice queue.** `WordLogic` is a singleton whose static unread-word list is shared by Reading and Writing. Writing only uses words with a non-empty `audioId`.
+**Start screen.** `HomeScreen` holds a word search plus buttons for Flashcards (`ReadingScreen`) and the Word List. `WritingScreen` is deliberately not linked until recordings survive a refetch (see the `audioId` bug below). Search goes through `WordSearch.find`; each screen owns its own query.
+
+**Practice queue.** `WordController` (Flashcards) and `WritingController` each own a `PracticeQueue`, which remembers the words already shown and is given the live list on every call. After any change to the word list, call `sync` (`WordController._onWordsChanged`) so the card follows. Writing only uses words with a non-empty `audioId`.
 
 **Audio.** `SoundController` records to `{documents}/audio-clips/{id}.aac`. A new word has no id while recording, so the clip gets a temporary name and is renamed to the document id after saving. Despite its name, `FirestoreService` handles audio in Firebase *Storage*; word documents go through `FirebaseService`.
 

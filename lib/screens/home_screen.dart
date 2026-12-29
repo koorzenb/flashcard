@@ -1,90 +1,150 @@
-import '../models/word_attributes.dart';
-import '../widgets/word_list.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
-import '../models/word.dart';
+import '../controllers/word_controller.dart';
+import '../logic/word_search.dart';
 import '../storage/main_app_storage.dart';
+import '../widgets/add_word_button.dart';
 import '../widgets/main_drawer.dart';
 import '../widgets/version_code_text.dart';
-import 'word_details_screen.dart';
+import '../widgets/word_list.dart';
+import '../widgets/word_search_bar.dart';
+import 'reading_screen.dart';
+import 'word_list_screen.dart';
 
+/// The start screen: look a word up straight away, or choose what to open.
 class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const double _padding = 16.0;
+
+  final _searchController = TextEditingController();
+
   @override
   void initState() {
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !MainAppStorage.box.displayedWelcomeScreen) {
         AppController.instance.showWelcomeScreen();
       }
     });
-    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.white),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-      ),
+      appBar: AppBar(),
       drawer: MainDrawer(),
       body: Stack(
         children: [
-          Center(child: WordList()),
-          Positioned(bottom: 16, left: 16, child: VersionCodeText()),
+          const Positioned(bottom: 16, left: 16, child: VersionCodeText()),
+          Padding(
+            padding: const EdgeInsets.all(_padding),
+            child: Column(
+              children: [
+                WordSearchBar(
+                  controller: _searchController,
+                  hintText: 'Look up a word',
+                ),
+                const SizedBox(height: _padding),
+                Expanded(child: _buildBody()),
+              ],
+            ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed:
-            () async => await Get.to(
-              () => WordDetailsScreen(
-                title: 'Add Word',
-                word: Word(
-                  native: '',
-                  pronunciation: '',
-                  translation: '',
-                  attributes: WordAttributes.blank(),
-                  isNew: true,
-                ),
-              ),
-            ),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
-      //   bottomNavigationBar: NavigationBar(destinations: [
-      //   NavBarDestination(
-      //     title: 'Writing',
-      //     icon: Icons.create,
-      //     onTap: () => Get.to(() => WritingScreen()),
-      //   ),
-      //   NavBarDestination(
-      //     title: 'Reading',
-      //     icon: Icons.abc_sharp,
-      //     onTap: () => Get.to(() => ReadingScreen()),
-      //   )
-      // ]),
+      floatingActionButton: const AddWordButton(),
+    );
+  }
+
+  /// The matching words while the user is searching, otherwise the choices.
+  Widget _buildBody() {
+    return GetBuilder<WordController>(
+      builder:
+          (wordController) => ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _searchController,
+            builder: (context, value, _) {
+              if (value.text.trim().isEmpty) return const _StartChoices();
+              if (wordController.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return WordGroupList(
+                groups: WordSearch.find(wordController.words, value.text),
+              );
+            },
+          ),
     );
   }
 }
 
-class NavBarDestination extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final void Function() onTap;
+class _StartChoices extends StatelessWidget {
+  static const double _gap = 16.0;
 
-  NavBarDestination({
-    required this.title,
+  const _StartChoices();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _StartButton(
+              label: 'Flashcards',
+              icon: Icons.style,
+              onPressed: () => Get.to(() => const ReadingScreen()),
+            ),
+            const SizedBox(height: _gap),
+            _StartButton(
+              label: 'Word List',
+              icon: Icons.list,
+              onPressed: () => Get.to(() => const WordListScreen()),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StartButton extends StatelessWidget {
+  static const Size _size = Size(240, 72);
+  static const double _fontSize = 20.0;
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  const _StartButton({
+    required this.label,
     required this.icon,
-    required this.onTap,
+    required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(leading: Icon(icon), title: Text(title), onTap: onTap);
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(
+        fixedSize: _size,
+        textStyle: Theme.of(
+          context,
+        ).textTheme.labelLarge?.copyWith(fontSize: _fontSize),
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+    );
   }
 }

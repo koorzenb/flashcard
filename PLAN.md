@@ -38,7 +38,7 @@ All items below are **pre-existing** — not introduced by this PR — but were
 flagged while reviewing files in (or adjacent to) the feature. Line numbers
 refer to the post-PR tree.
 
-### 1. Logic layer reaches into the UI  (Architecture — Medium)
+### 1. Logic layer reaches into the UI  (Architecture — Medium) — ✅ fixed by `PracticeQueue`
 - `lib/logic/word_logic.dart:8` imports `../widgets/flashcard_snackbar.dart`.
 - `lib/logic/word_logic.dart:52` calls `FlashcardSnackbar.showSnackBar(...)`
   from `WordLogic.getWord()`.
@@ -56,7 +56,7 @@ refer to the post-PR tree.
   uncategorizable and stripped in release.
 - **Fix:** route through a logger abstraction with a named tag and level.
 
-### 3. Global mutable singleton state  (Architecture — Medium)
+### 3. Global mutable singleton state  (Architecture — Medium) — ✅ fixed by `PracticeQueue`
 - `lib/logic/word_logic.dart:11-12,41-48` — static `_unReadWords` / `_instance`
   managed by manual `create()` / `dispose()`.
 - **Problem:** lifecycle is not tied to the widget tree; relies on correct

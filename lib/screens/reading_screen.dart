@@ -1,52 +1,55 @@
-import '../models/word_attributes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/word_controller.dart';
-import '../models/word.dart';
+import '../widgets/add_word_button.dart';
 import '../widgets/flash_card.dart';
-import 'word_details_screen.dart';
 
-class ReadingScreen extends StatefulWidget {
+class ReadingScreen extends StatelessWidget {
   const ReadingScreen({super.key});
 
   @override
-  State<ReadingScreen> createState() => _ReadingScreenState();
+  Widget build(BuildContext context) {
+    return GetBuilder<WordController>(
+      builder: (wordController) {
+        final word = wordController.currentWord;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Flashcards')),
+          body: Center(
+            child:
+                wordController.isLoading
+                    ? const CircularProgressIndicator()
+                    : word == null
+                    ? const _NoWords()
+                    : FlashCardWidget(displayedWord: word),
+          ),
+          floatingActionButton: word == null ? null : const AddWordButton(),
+        );
+      },
+    );
+  }
 }
 
-class _ReadingScreenState extends State<ReadingScreen> {
+/// Shown until the user has a word to practise. Saving the first word brings
+/// the user back here, with the card in place of this message.
+class _NoWords extends StatelessWidget {
+  static const double _gap = 16.0;
+
+  const _NoWords();
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Reading')),
-      body: GetBuilder<WordController>(
-        builder: (wordController) {
-          return Center(
-            child:
-                wordController.currentWord.native.isEmpty
-                    ? Text('No words to display')
-                    : FlashCardWidget(
-                      displayedWord: wordController.currentWord,
-                    ),
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed:
-            () async => await Get.to(
-              () => WordDetailsScreen(
-                title: 'Add Word',
-                word: Word(
-                  native: '',
-                  pronunciation: '',
-                  translation: '',
-                  attributes: WordAttributes.blank(),
-                  isNew: true,
-                ),
-              ),
-            ),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('You have no words to practise yet.'),
+        const SizedBox(height: _gap),
+        FilledButton.icon(
+          onPressed: openAddWord,
+          icon: const Icon(Icons.add),
+          label: const Text('Add your first word'),
+        ),
+      ],
     );
   }
 }

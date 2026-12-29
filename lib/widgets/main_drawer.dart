@@ -38,7 +38,7 @@ class MainDrawer extends StatelessWidget {
                 DrawerItem(
                   icon: Icons.list,
                   title: 'Word List',
-                  onTap: () => Get.to(() => WordListScreen()),
+                  onTap: () => Get.to(() => const WordListScreen()),
                 ),
                 DrawerItem(
                   icon: Icons.build,
