@@ -2,43 +2,75 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/word_controller.dart';
+import '../logic/word_search.dart';
 import '../models/word.dart';
 import '../models/word_group.dart';
 import '../screens/word_details_screen.dart';
 import 'gender_marker.dart';
+import 'word_search_bar.dart';
 
-class WordList extends StatelessWidget {
-  final textEditingController = TextEditingController();
+/// Every word the user has, with a search field to narrow the list.
+class WordList extends StatefulWidget {
+  const WordList({super.key});
 
-  WordList({super.key});
+  @override
+  State<WordList> createState() => _WordListState();
+}
+
+class _WordListState extends State<WordList> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SearchBar(
-          controller: textEditingController,
-          onChanged: (value) => WordController.instance.onSearchChange(value),
-          hintText: 'Search...',
-        ),
+        WordSearchBar(controller: _searchController, hintText: 'Search...'),
         Expanded(
           child: GetBuilder<WordController>(
-            builder: (wordController) {
-              final groups = wordController.filteredGroups;
-              return ListView.builder(
-                itemCount: groups.length,
-                itemBuilder:
-                    (context, index) => Column(
-                      children: [
-                        WordGroupTile(group: groups[index]),
-                        const Divider(thickness: 1, color: Colors.grey),
-                      ],
-                    ),
-              );
-            },
+            builder:
+                (wordController) => ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _searchController,
+                  builder:
+                      (context, value, _) => WordGroupList(
+                        groups: WordSearch.find(
+                          wordController.words,
+                          value.text,
+                        ),
+                      ),
+                ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A scrolling list of [groups], or a short message when there are none.
+class WordGroupList extends StatelessWidget {
+  final List<WordGroup> groups;
+
+  const WordGroupList({required this.groups, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) {
+      return const Center(child: Text('No words found'));
+    }
+    return ListView.builder(
+      itemCount: groups.length,
+      itemBuilder:
+          (context, index) => Column(
+            children: [
+              WordGroupTile(group: groups[index]),
+              const Divider(thickness: 1, color: Colors.grey),
+            ],
+          ),
     );
   }
 }

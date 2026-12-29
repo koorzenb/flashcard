@@ -5,10 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../logic/search_text.dart';
+import '../logic/practice_queue.dart';
 import '../logic/word_logic.dart';
 import '../models/word.dart';
-import '../models/word_group.dart';
 import '../screens/word_details_screen.dart';
 import '../services/firebase_service.dart';
 import '../services/flashcard_auth_service.dart';
@@ -16,45 +15,65 @@ import '../storage/word_storage.dart';
 import 'sound_controller.dart';
 
 class WordController extends GetxController {
-  late List<Word> _words;
-  List<Word> _filteredWords = [];
-  Word _currentWord = Word(native: '', pronunciation: '', translation: '');
+  final PracticeQueue _queue = PracticeQueue();
+  List<Word> _words = [];
+  bool _isLoading = true;
+
+  /// Completes once the words are loaded, or loading them has failed.
+  late final Future<void> loaded;
 
   static WordController create() {
-    return Get.put(WordController._());
+    return Get.put(
+      WordController.from(
+        WordStorage.box.words,
+        FirebaseService(FlashcardAuthService.getOrPut.userId.value).getWords,
+      ),
+    );
   }
 
   static WordController get instance {
     return Get.find<WordController>();
   }
 
-  WordController._() {
-    WordLogic.initializeWords(
-      WordStorage.box.words,
-      FirebaseService(FlashcardAuthService.getOrPut.userId.value).getWords,
-    ).then((words) {
-      if (words.isNotEmpty) {
-        // TODO: do search for audioFiles (will return a list of audio files) and update the words with their audioIds
-        // TODO:  ListTiles in WordList widget should then have an audio icon if the word has an audio file
-        _filteredWords = _words = words;
-        final wordLogic = WordLogic.create(words);
-        _currentWord = wordLogic.getWord(words);
-        update();
-      }
-    });
+  /// Starts from [cachedWords], falling back to [fetchWords] when there are
+  /// none. The app uses [create]; tests pass their own words.
+  @visibleForTesting
+  WordController.from(
+    List<Word> cachedWords,
+    Future<List<Word>> Function() fetchWords,
+  ) {
+    loaded = _load(cachedWords, fetchWords);
+  }
+
+  Future<void> _load(
+    List<Word> cachedWords,
+    Future<List<Word>> Function() fetchWords,
+  ) async {
+    try {
+      // TODO: do search for audioFiles (will return a list of audio files) and update the words with their audioIds
+      // TODO:  ListTiles in WordList widget should then have an audio icon if the word has an audio file
+      _words = await WordLogic.initializeWords(cachedWords, fetchWords);
+    } catch (e) {
+      debugPrint('Loading words failed: ${e.runtimeType}');
+    }
+    _isLoading = false;
+    _onWordsChanged();
   }
 
   List<Word> get words => _words;
-  List<Word> get filteredWords => _filteredWords;
 
-  /// The filtered words grouped by meaning. A search hit on any form brings
-  /// in the whole group, so linked forms always show together.
-  List<WordGroup> get filteredGroups =>
-      _filteredWords.isEmpty
-          ? const <WordGroup>[]
-          : WordGroup.matching(_words, _filteredWords);
+  /// Whether the words are still being loaded, so an empty [words] does not
+  /// yet mean that the user has none.
+  bool get isLoading => _isLoading;
 
-  Word get currentWord => _currentWord;
+  /// The word on the flash card, or `null` when there are no words.
+  Word? get currentWord => _queue.current;
+
+  /// Keeps the flash card in step with the list, then refreshes the screens.
+  void _onWordsChanged() {
+    _queue.sync(_words);
+    update();
+  }
 
   Future<void> deleteWord(Word word) async {
     _words.removeWhere(
@@ -63,7 +82,7 @@ class WordController extends GetxController {
           element.translation == word.translation,
     );
     WordStorage.box.words = _words.toList();
-    update();
+    _onWordsChanged();
 
     try {
       final userId = FlashcardAuthService.getOrPut.userId.value;
@@ -86,33 +105,18 @@ class WordController extends GetxController {
     Get.back();
   }
 
-  void onTap() {
-    _currentWord = WordLogic.instance.getWord(_words);
-    debugPrint(_currentWord.translation);
+  /// Shows the next flash card. Returns `true` when every word has been shown
+  /// and the round starts over.
+  bool nextWord() {
+    final startedOver = _queue.advance(_words);
     update();
+    return startedOver;
   }
 
   Future<void> onLongPress() async {
-    if (_currentWord.native.isNotEmpty) {
-      final updatedWord = await Get.to(
-        () => WordDetailsScreen(title: 'Update Word', word: _currentWord),
-      ); //TODO: show updated word
-      if (updatedWord != null) {
-        _currentWord = updatedWord;
-        update();
-      }
-    }
-  }
-
-  void onSearchChange(String text) {
-    _filteredWords =
-        _words
-            .where(
-              (word) =>
-                  SearchText.matches(text, [word.translation, word.native]),
-            )
-            .toList();
-    update();
+    final word = currentWord;
+    if (word == null) return;
+    await Get.to(() => WordDetailsScreen(title: 'Update Word', word: word));
   }
 
   Future<void> saveWord(Word word) async {
@@ -147,8 +151,8 @@ class WordController extends GetxController {
       FlashcardAuthService.getOrPut.userId.value,
     ).addWord(word);
     if (updatedWord != null) {
-      WordLogic.instance.addWord(updatedWord, _words);
-      update();
+      WordLogic.addWord(updatedWord, _words);
+      _onWordsChanged();
     }
 
     return updatedWord;
@@ -166,7 +170,7 @@ class WordController extends GetxController {
     } else {
       _words[index] = word;
       WordStorage.box.words = _words.toList();
-      update();
+      _onWordsChanged();
       return true;
     }
   }

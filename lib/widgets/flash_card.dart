@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/word_controller.dart';
 import '../models/word.dart';
 import '../models/word_attributes.dart';
+import 'flashcard_snackbar.dart';
 import 'gender_marker.dart';
 
 class FlashCardWidget extends StatefulWidget {
@@ -58,8 +59,12 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
               return;
             }
 
+            if (wordController.nextWord()) {
+              FlashcardSnackbar.showSnackBar(
+                'All words have been read. Starting over.',
+              );
+            }
             setState(() {
-              wordController.onTap();
               animationController.reset();
               animationController.forward();
               showTranslation = false;
@@ -68,7 +73,6 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
             });
           },
           onLongPress: wordController.onLongPress,
-          // TODO: need controller here to update word list after a deletion
           child: Card(
             elevation: 5,
             clipBehavior: Clip.antiAlias,
@@ -193,14 +197,18 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
       const startOpacityAnimationDelayMs = 100;
       Future.delayed(
         const Duration(milliseconds: startOpacityAnimationDelayMs),
-        () => setState(() => showTranslation = true),
+        () {
+          if (mounted) setState(() => showTranslation = true);
+        },
       );
       Future.delayed(
         Duration(
           milliseconds:
               startOpacityAnimationDelayMs + (opacityAnimationDuration * 1000),
         ),
-        () => setState(() => enabledOnTap = true),
+        () {
+          if (mounted) setState(() => enabledOnTap = true);
+        },
       );
     }
   }

@@ -1,3 +1,17 @@
+## [0.38.0] - 2026-12-29
+  
+### Feature
+  
+- The app opens on a start screen: look up a word straight away, or choose Flashcards or Word List
+- Flashcards offers "Add your first word" when there are no words, and shows the card as soon as a word is saved
+  
+### Fix
+  
+- Flashcards can be opened again, and works with a single word
+- Flashcards goes through all words, not only the recorded ones, and keeps up with added, edited and deleted words
+- Titles are readable on every screen
+- A search in the word list no longer stays active after leaving the screen
+
 ## [0.37.7] - 2026-12-28
   
 ### Fix

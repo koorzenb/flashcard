@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../logic/practice_queue.dart';
 import '../logic/word_logic.dart';
 import '../logic/writing_logic.dart';
 import '../models/word.dart';
 import '../services/firebase_service.dart';
 import '../services/flashcard_auth_service.dart';
 import '../storage/word_storage.dart';
+import '../widgets/flashcard_snackbar.dart';
 
 class WritingController extends GetxController {
   late List<Word> _filteredWords = [];
-  Word _currentWord = Word(native: '', pronunciation: '', translation: '');
+  final PracticeQueue _queue = PracticeQueue();
   Icon? _resultsIcon;
   int _attemptsRemaining = 2;
   int _score = 0;
   String _resultTranslation = '';
 
   Icon? get resultsIcon => _resultsIcon;
-  Word get currentWord => _currentWord;
+  Word get currentWord =>
+      _queue.current ?? Word(native: '', pronunciation: '', translation: '');
   int get attemptsRemaining => _attemptsRemaining;
   int get score => _score;
   get resultTranslation => _resultTranslation;
@@ -44,7 +47,7 @@ class WritingController extends GetxController {
   Future<bool> onCheckWord(String enteredText) async {
     final result = WritingLogic.checkWord(
       enteredText,
-      _currentWord,
+      currentWord,
       _attemptsRemaining,
       _score,
     );
@@ -60,7 +63,11 @@ class WritingController extends GetxController {
     _resultsIcon = null;
 
     if (result.updateCurrentWord) {
-      _currentWord = WordLogic.instance.getWord(_filteredWords);
+      if (_queue.advance(_filteredWords)) {
+        FlashcardSnackbar.showSnackBar(
+          'All words have been read. Starting over.',
+        );
+      }
     }
 
     update(); // reset icon and update current word
@@ -74,9 +81,7 @@ class WritingController extends GetxController {
     // print('Native: ${word.native}, audioId: ${word.audioId}');
     // }
 
-    if (_filteredWords.isNotEmpty) {
-      _currentWord = WordLogic.instance.getWord(_filteredWords, true);
-      update();
-    }
+    _queue.sync(_filteredWords);
+    update();
   }
 }

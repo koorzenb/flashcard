@@ -22,60 +22,8 @@ void main() {
     TestsHelper.deleteTestDataFolder(kTestDataFolder);
   });
 
-  group('getWord', () {
-    late WordLogic wordLogic;
-    late List<Word> _words;
-
-    setUp(() {
-      _words = [
-        Word(
-          native: 'word1',
-          pronunciation: 'pronunciation1',
-          translation: 'translation1',
-        ),
-        Word(
-          native: 'word2',
-          pronunciation: 'pronunciation2',
-          translation: 'translation2',
-        ),
-        Word(
-          native: 'word3',
-          pronunciation: 'pronunciation3',
-          translation: 'translation3',
-        ),
-      ];
-
-      wordLogic = WordLogic.create(_words);
-    });
-
-    test(
-      'getWord - should return a word, unread words should not contain given word',
-      () {
-        final word1 = wordLogic.getWord(_words);
-
-        expect(word1, isA<Word>());
-
-        var expectedUnreadWords =
-            _words.where((element) => element.native != word1.native).toList();
-        expect(wordLogic.unreadWords, expectedUnreadWords);
-
-        final word2 = wordLogic.getWord(_words);
-
-        expect(word2, isA<Word>());
-        expectedUnreadWords =
-            _words
-                .where(
-                  (element) =>
-                      element.native != word1.native &&
-                      element.native != word2.native,
-                )
-                .toList();
-        expect(wordLogic.unreadWords, expectedUnreadWords);
-        expect(wordLogic.unreadWords.length, 1);
-      },
-    );
-
-    test('addWord()', () {
+  group('addWord() -', () {
+    test('adds, sorts and caches', () {
       final words = [
         Word(
           native: 'wordB',
@@ -84,10 +32,7 @@ void main() {
         ),
       ];
 
-      WordLogic.removeInstance();
-
-      final wordLogic = WordLogic.create(words);
-      wordLogic.addWord(
+      WordLogic.addWord(
         Word(
           native: 'wordA',
           pronunciation: 'pronunciationA',
@@ -163,8 +108,28 @@ void main() {
     test('no words provided and no words on database', () async {
       final words = await WordLogic.initializeWords([], () async => []);
 
-      expect(words.isNotEmpty, isTrue);
-      expect(words[0].native.isEmpty, isTrue);
+      expect(words, isEmpty, reason: 'no stand-in word for an empty list');
+    });
+
+    test('a blank word cached by an earlier version is dropped', () async {
+      final blank = Word(native: '', pronunciation: '', translation: '');
+
+      final words = await WordLogic.initializeWords([
+        blank,
+        ..._passedWords,
+      ], () async => []);
+
+      expect(words, _passedWords, reason: 'only the real words are kept');
+    });
+
+    test('a cache with only a blank word counts as empty', () async {
+      final blank = Word(native: '', pronunciation: '', translation: '');
+
+      final words = await WordLogic.initializeWords([
+        blank,
+      ], () async => _database.toList());
+
+      expect(words.length, 3, reason: 'should fetch the words instead');
     });
 
     test('no words provided and words on database', () async {

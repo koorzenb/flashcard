@@ -64,7 +64,9 @@ lib/
 │   ├── server_environment.dart
 │   └── constants.dart
 ├── logic/                 # pure/testable business logic (no Firebase)
-│   ├── word_logic.dart    # WordLogic singleton: random "unread word" queue, addWord, reset, initializeWords
+│   ├── word_logic.dart    # WordLogic: addWord, initializeWords
+│   ├── practice_queue.dart # PracticeQueue: random order, every word once per round
+│   ├── word_search.dart   # WordSearch: word lookup, grouped by meaning
 │   ├── writing_logic.dart # WritingLogic.checkWord: answer checking, attempts (2), scoring → CheckWordResult
 │   └── check_word_result.dart
 ├── controllers/           # GetX controllers (UI-facing state)
@@ -91,7 +93,7 @@ lib/
 - **Bootstrap:** `commonInit` → Hive init → Firebase init → `AppController.initialize()` (subscribes to `authStateChanges()`; if a user exists, `_init(user)` runs immediately).
 - **Auth gate:** `AppController.instance.home` returns `SignInScreen` when signed out, `HomeScreen` when signed in. On sign-in, username is extracted from email (`extractUsername`) and persisted in `AuthStorage`; `WordStorage.init(username)` opens the per-user Hive box; `WordController` and `WritingController` are `Get.put`-created.
 - **Word data flow:** Firestore `users/{uid}/words` is the source of truth; Hive caches the full list as JSON for offline. `WordLogic.initializeWords()` returns cached words if present, otherwise fetches from Firestore and caches. On sign-out, `clearAppData()` disposes Hive box + controllers and routes back to sign-in.
-- **Flashcard selection:** `WordLogic` keeps a static `_unReadWords` list; `getWord()` picks a random word and removes it; when exhausted it resets and shows a snackbar ("All words have been read. Starting over.").
+- **Flashcard selection:** each controller owns a `PracticeQueue`; `advance()` picks a random word not shown yet; when all were shown it starts over and the widget or controller shows a snackbar ("All words have been read. Starting over.").
 - **Audio:** user long-presses the mic button in `WordDetailsScreen` while typing a word → recorded to a temp file keyed by the native text → on save, file is renamed to the Firestore document ID and uploaded to Firebase Storage. `WritingController` filters to words where `audioId.isNotEmpty`.
 
 ### Data model
@@ -167,7 +169,7 @@ build-prod-apk.bat
 
 ## 8. Roadmap Ideas (from TODOs in code — not committed commitments)
 
-- **Weighted / spaced-repetition scheduling:** `WordLogic.reset()` contains a sketched design — assign each word a weight 1–5 mapped to reveal time (2–10 s); tapping before time expires decreases weight, failing to tap increases it. This would replace the uniform-random unread queue.
+- **Weighted / spaced-repetition scheduling:** sketched design — assign each word a weight 1–5 mapped to reveal time (2–10 s); tapping before time expires decreases weight, failing to tap increases it. This would replace the uniform-random unread queue.
 - **Audio download & offline sync:** implement `downloadAudioFile` so clips recorded on another device can be fetched from Storage.
 - **Word-list audio indicator:** show an audio icon on list items that have recordings.
 - **Reversed practice direction:** toggle showing translation → native (currently always native-first).
@@ -176,7 +178,7 @@ build-prod-apk.bat
 
 ## 9. Testing
 
-- `test/logic/word_logic_test.dart` — WordLogic queue behavior (uses `@visibleForTesting` hooks like `WordLogic.removeInstance()`, `unreadWords`).
+- `test/logic/word_logic_test.dart` — adding and loading words. The queue is covered by `practice_queue_test.dart`, search by `word_search_test.dart`.
 - `test/logic/writing_logic_test.dart` — WritingLogic.checkWord scoring/attempts.
 - `test/models/word_test.dart` — Word/WordAttributes JSON round trip (nested attributes map, blank defaults).
 - `test/test_helper.dart` — shared helpers.

@@ -88,7 +88,7 @@ class AppController {
     if (FirebaseAuth.instance.currentUser == null) {
       return FlashcardAuthService.getOrPut.signIn();
     } else {
-      return HomeScreen();
+      return const HomeScreen();
     }
   }
 
