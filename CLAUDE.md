@@ -6,7 +6,7 @@ FlashCard is an Android-only Flutter app for practising vocabulary (primarily He
 
 ## Commands
 
-Flutter is managed with FVM. The tracked pin is `dart.flutterSdkPath` in `.vscode/settings.json` (the README points there), and `.github/workflows/flutter-ci.yml` hard-codes the same version; change both together. `.fvmrc` and `.fvm/` are gitignored, so a local `.fvmrc` can disagree with the tracked pin.
+Flutter is managed with FVM. The tracked pin is `dart.flutterSdkPath` in `.vscode/settings.json` (the README points there), and `.github/workflows/flutter-cdci.yml` hard-codes the same version; change both together. `.fvmrc` and `.fvm/` are gitignored, so a local `.fvmrc` can disagree with the tracked pin.
 
 ```bash
 fvm flutter pub get
