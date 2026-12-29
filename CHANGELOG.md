@@ -1,3 +1,9 @@
+## [0.38.1] - 2026-12-29
+  
+### Fix
+  
+- Correct script path in workspace configuration
+
 ## [0.38.0] - 2026-12-29
   
 ### Feature
