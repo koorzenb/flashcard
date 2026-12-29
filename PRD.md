@@ -34,7 +34,7 @@ Users maintain their own vocabulary list (add / edit / delete / search), record 
 | Audio | **flutter_sound** | Record/play AAC ADTS, 16 kHz / 16 kbps (low quality, small files) |
 | Mic permission | `permission_handler` | Requested in `SoundController._init()` |
 | Tests | `flutter_test` | Pure logic units under `test/logic/` |
-| CI | GitHub Actions (`.github/workflows/flutter-ci.yml`) | `flutter pub get` → `flutter analyze` → `flutter test` |
+| CI | GitHub Actions (`.github/workflows/flutter-cdci.yml`) | `flutter pub get` → `flutter analyze` → `flutter test` |
 | Git hooks | husky + `.husky/` | Node-based pre-commit tooling |
 | Versioning | manual + `CHANGELOG.md` | Auto-semver tooling referenced in changelog |
 
@@ -191,4 +191,4 @@ build-prod-apk.bat
 1. Update `version:` in `pubspec.yaml` and add a `CHANGELOG.md` entry.
 2. Run `build-prod-apk.bat` (Windows; copies pubspec, builds obfuscated release APK with `--split-debug-info=./debug-info`, moves artifact to `release/{version}/flashcard-{version}.apk`).
 3. APKs are committed under `release/` per version.
-4. CI (`flutter-ci.yml`) runs analyze + test on push/PR to `main`.
+4. CI (`flutter-cdci.yml`) runs analyze + test on push/PR to `main`.
