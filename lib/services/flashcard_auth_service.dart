@@ -90,7 +90,7 @@ class FlashcardAuthService extends GetxController {
       );
       return;
     }
-    await Get.to(() => HomeScreen());
+    await Get.to(() => const HomeScreen());
   }
 
   void signOut() {

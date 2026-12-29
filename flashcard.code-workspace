@@ -4,10 +4,7 @@
       "path": "."
     },
     {
-      "path": "../scripts"
-    },
-    {
-      "path": "../agents"
+      "path": "../../scripts"
     }
   ],
   "settings": {

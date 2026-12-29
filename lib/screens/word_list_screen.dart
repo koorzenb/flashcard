@@ -1,16 +1,17 @@
-import '../widgets/word_list.dart';
 import 'package:flutter/material.dart';
 
-class WordListScreen extends StatelessWidget {
-  WordListScreen({super.key});
+import '../widgets/add_word_button.dart';
+import '../widgets/word_list.dart';
 
-  // get controller to correct reflect words - add a test word, delete and check for update
+class WordListScreen extends StatelessWidget {
+  const WordListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Word List')),
-      body: Padding(padding: const EdgeInsets.all(8.0), child: WordList()),
+      body: const Padding(padding: EdgeInsets.all(8.0), child: WordList()),
+      floatingActionButton: const AddWordButton(),
     );
   }
 }
