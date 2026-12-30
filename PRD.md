@@ -65,7 +65,10 @@ lib/
 │   └── constants.dart
 ├── logic/                 # pure/testable business logic (no Firebase)
 │   ├── word_logic.dart    # WordLogic: addWord, initializeWords
-│   ├── practice_queue.dart # PracticeQueue: random order, every word once per round
+│   ├── word_queue.dart    # WordQueue: base of the two queues below
+│   ├── practice_queue.dart # PracticeQueue (Writing): random order, every word once per round
+│   ├── weighted_queue.dart # WeightedQueue (Flashcards): harder words more often
+│   ├── card_review.dart   # CardReview: was a card recognized in time, or missed
 │   ├── word_search.dart   # WordSearch: word lookup, grouped by meaning
 │   ├── writing_logic.dart # WritingLogic.checkWord: answer checking, attempts (2), scoring → CheckWordResult
 │   └── check_word_result.dart
@@ -93,7 +96,8 @@ lib/
 - **Bootstrap:** `commonInit` → Hive init → Firebase init → `AppController.initialize()` (subscribes to `authStateChanges()`; if a user exists, `_init(user)` runs immediately).
 - **Auth gate:** `AppController.instance.home` returns `SignInScreen` when signed out, `HomeScreen` when signed in. On sign-in, username is extracted from email (`extractUsername`) and persisted in `AuthStorage`; `WordStorage.init(username)` opens the per-user Hive box; `WordController` and `WritingController` are `Get.put`-created.
 - **Word data flow:** Firestore `users/{uid}/words` is the source of truth; Hive caches the full list as JSON for offline. `WordLogic.initializeWords()` returns cached words if present, otherwise fetches from Firestore and caches. On sign-out, `clearAppData()` disposes Hive box + controllers and routes back to sign-in.
-- **Flashcard selection:** each controller owns a `PracticeQueue`; `advance()` picks a random word not shown yet; when all were shown it starts over and the widget or controller shows a snackbar ("All words have been read. Starting over.").
+- **Flashcard selection:** `WordController` owns a `WeightedQueue`, which picks a random word with its `difficulty` (1–5) as the weight, never the same word twice in a row. Writing uses a `PracticeQueue`: a random word not shown yet; when all were shown it starts over and shows a snackbar ("All words have been read. Starting over.").
+- **Difficulty:** recognizing a word (tapping before the circle completes) lowers it by one, missing it raises it by one. Moving on more than 30 s after the circle completed does not count. Saved in Hive and Firestore when it changes.
 - **Audio:** user long-presses the mic button in `WordDetailsScreen` while typing a word → recorded to a temp file keyed by the native text → on save, file is renamed to the Firestore document ID and uploaded to Firebase Storage. `WritingController` filters to words where `audioId.isNotEmpty`.
 
 ### Data model
@@ -107,7 +111,8 @@ lib/
   "translation": "english translation",
   "attributes": { "gender": "masculine|feminine|neutral", "isPlural": false },
   "audioId": "<word id used as audio filename; empty = no audio>",
-  "isNew": false
+  "isNew": false,
+  "difficulty": 3
 }
 ```
 
@@ -121,7 +126,7 @@ lib/
 ## 4. Features (current)
 
 - **Authentication:** email/password sign-in and sign-up via `firebase_ui_auth`; auth state persisted by Firebase; per-user data isolation (Firestore subcollection + per-user Hive box + per-user Storage folder).
-- **Home / Reading (flashcards):** tap card → new random word → 4 s `CircularProgressIndicator` → pronunciation + translation + attributes fade in over 2 s. Long-press card → edit word.
+- **Home / Reading (flashcards):** word with a 4 s `CircularProgressIndicator` → tap in time: recognized, pronunciation + translation + attributes show at once; no tap: missed, they fade in over 2 s → tap for the next word, harder words more often. Long-press card → edit word.
 - **Word list:** searchable list (searches both native and translation fields); tap to view/edit details.
 - **Add / edit word:** form with native word, pronunciation, English translation; grammatical attributes (gender + singular/plural) picked via icon-led segmented controls (`WordAttributesInput`, defaults: neutral + singular); optional hold-to-record audio; delete from app bar.
 - **Writing / dictation:** plays the word's audio; user types the native word; exact-match check; 2 attempts (correct answer revealed after 0 attempts); score increments only on first-attempt correct; next word after a 2 s delay.
@@ -169,7 +174,7 @@ build-prod-apk.bat
 
 ## 8. Roadmap Ideas (from TODOs in code — not committed commitments)
 
-- **Weighted / spaced-repetition scheduling:** sketched design — assign each word a weight 1–5 mapped to reveal time (2–10 s); tapping before time expires decreases weight, failing to tap increases it. This would replace the uniform-random unread queue.
+- **Reveal time by difficulty:** map a word's difficulty (1–5) to the reveal time (2–10 s). It is 4 s for every word now.
 - **Audio download & offline sync:** implement `downloadAudioFile` so clips recorded on another device can be fetched from Storage.
 - **Word-list audio indicator:** show an audio icon on list items that have recordings.
 - **Reversed practice direction:** toggle showing translation → native (currently always native-first).

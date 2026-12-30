@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'word_attributes.dart';
+import 'word_difficulty.dart';
 
 class Word {
   final String id;
@@ -18,6 +19,9 @@ class Word {
   /// it is added to, so the first word never needs rewriting.
   final String groupId;
 
+  /// How hard the user finds this word; see [WordDifficulty].
+  final int difficulty;
+
   Word({
     this.id = '',
     required this.native,
@@ -28,11 +32,26 @@ class Word {
     this.audioId = '',
     this.isNew = false,
     this.groupId = '',
+    this.difficulty = WordDifficulty.initial,
   });
 
   /// The key this word is grouped under: its [groupId] when linked to other
   /// forms, otherwise its own [id].
   String get groupKey => groupId.isNotEmpty ? groupId : id;
+
+  /// This word at another [difficulty].
+  Word withDifficulty(int difficulty) => Word(
+    id: id,
+    native: native,
+    pronunciation: pronunciation,
+    translation: translation,
+    attributes: attributes,
+    attributesRaw: attributesRaw,
+    audioId: audioId,
+    isNew: isNew,
+    groupId: groupId,
+    difficulty: difficulty,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -44,6 +63,7 @@ class Word {
     'isNew': isNew,
     'attributesRaw': attributesRaw,
     'groupId': groupId,
+    'difficulty': difficulty,
   };
 
   static List<dynamic> arrayToJsonList(List<Word> words) {
@@ -69,6 +89,7 @@ class Word {
     isNew: json['isNew'] == true,
     attributesRaw: json['attributesRaw'] as String?,
     groupId: _readString(json['groupId']),
+    difficulty: WordDifficulty.parse(json['difficulty']),
   );
 
   /// Reads a persisted string field, tolerating a missing, null or
@@ -132,7 +153,8 @@ class Word {
           attributesRaw == other.attributesRaw &&
           audioId == other.audioId &&
           isNew == other.isNew &&
-          groupId == other.groupId;
+          groupId == other.groupId &&
+          difficulty == other.difficulty;
 
   @override
   int get hashCode => Object.hash(
@@ -145,5 +167,6 @@ class Word {
     audioId,
     isNew,
     groupId,
+    difficulty,
   );
 }

@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../logic/practice_queue.dart';
+import '../logic/weighted_queue.dart';
 import '../logic/word_logic.dart';
+import '../logic/word_queue.dart';
 import '../models/word.dart';
+import '../models/word_difficulty.dart';
 import '../screens/word_details_screen.dart';
 import '../services/firebase_service.dart';
 import '../services/flashcard_auth_service.dart';
@@ -15,7 +17,8 @@ import '../storage/word_storage.dart';
 import 'sound_controller.dart';
 
 class WordController extends GetxController {
-  final PracticeQueue _queue = PracticeQueue();
+  final WeightedQueue _queue = WeightedQueue();
+  final void Function(List<Word> words, Word reviewed)? _saveReview;
   List<Word> _words = [];
   bool _isLoading = true;
 
@@ -27,6 +30,7 @@ class WordController extends GetxController {
       WordController.from(
         WordStorage.box.words,
         FirebaseService(FlashcardAuthService.getOrPut.userId.value).getWords,
+        saveReview: _storeReview,
       ),
     );
   }
@@ -36,12 +40,14 @@ class WordController extends GetxController {
   }
 
   /// Starts from [cachedWords], falling back to [fetchWords] when there are
-  /// none. The app uses [create]; tests pass their own words.
+  /// none. [saveReview] stores a word whose difficulty changed, along with the
+  /// list it is in. The app uses [create]; tests pass their own.
   @visibleForTesting
   WordController.from(
     List<Word> cachedWords,
-    Future<List<Word>> Function() fetchWords,
-  ) {
+    Future<List<Word>> Function() fetchWords, {
+    void Function(List<Word> words, Word reviewed)? saveReview,
+  }) : _saveReview = saveReview {
     loaded = _load(cachedWords, fetchWords);
   }
 
@@ -105,12 +111,39 @@ class WordController extends GetxController {
     Get.back();
   }
 
-  /// Shows the next flash card. Returns `true` when every word has been shown
-  /// and the round starts over.
-  bool nextWord() {
-    final startedOver = _queue.advance(_words);
+  /// Shows the next flash card.
+  void nextWord() {
+    _queue.advance(_words);
     update();
-    return startedOver;
+  }
+
+  /// Makes the word on the flash card easier when it was [recognized], and
+  /// harder when it was not.
+  void reviewWord({required bool recognized}) {
+    final word = currentWord;
+    if (word == null) return;
+
+    final difficulty = WordDifficulty.after(
+      word.difficulty,
+      recognized: recognized,
+    );
+    if (difficulty == word.difficulty) return;
+
+    final index = _words.indexWhere((other) => WordQueue.isSame(other, word));
+    if (index == -1) return;
+    final reviewed = word.withDifficulty(difficulty);
+    _words[index] = reviewed;
+    _saveReview?.call(_words, reviewed);
+    _onWordsChanged();
+  }
+
+  static void _storeReview(List<Word> words, Word reviewed) {
+    WordStorage.box.words = words.toList();
+    unawaited(
+      FirebaseService(
+        FlashcardAuthService.getOrPut.userId.value,
+      ).updateDifficulty(reviewed),
+    );
   }
 
   Future<void> onLongPress() async {
