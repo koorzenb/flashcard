@@ -25,9 +25,6 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   late Animation<double> animation;
   static const _startOpacityAnimationDelay = Duration(milliseconds: 100);
   static const opacityAnimationDuration = 2;
-
-  /// Keeps a double tap from skipping the answer.
-  static const _doubleTapGuard = Duration(milliseconds: 500);
   static const String _pluralLabel = 'Plural';
   static const double _emptyAttributesHeight = 12.0;
   static const double _attributesTopPadding = 4.0;
@@ -210,7 +207,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     if (!_isVisible) return;
     if (_review.isGuessing) {
       _review.recognize();
-      _showRecognized();
+      if (_review.isRecognized) _showRecognized();
     } else if (_canMoveOn) {
       _moveOn();
     }
@@ -313,7 +310,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     animationController.stop();
     setState(() => showTranslation = true);
     _enableTapTimer = Timer(
-      _doubleTapGuard,
+      CardReview.doubleTapGuard,
       () => setState(() => _canMoveOn = true),
     );
   }

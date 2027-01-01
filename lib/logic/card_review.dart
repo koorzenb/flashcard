@@ -11,6 +11,10 @@ class CardReview {
   /// How long after [recognitionTime] moving on still counts as a miss.
   static const Duration awayLimit = Duration(seconds: 30);
 
+  /// How long taps are ignored after the card changed, so that the second tap
+  /// of a double tap does not answer a new word or skip the answer.
+  static const Duration doubleTapGuard = Duration(milliseconds: 500);
+
   CardReview({DateTime Function() now = DateTime.now})
     : _now = now,
       _shownAt = now();
@@ -25,9 +29,11 @@ class CardReview {
 
   bool get isRecognized => _stage == _Stage.recognized;
 
-  /// The user tapped the card. Only counts while there is still time.
+  /// The user tapped the card. Only counts while there is still time, and not
+  /// within [doubleTapGuard] of the word appearing.
   void recognize() {
-    if (isGuessing) _stage = _Stage.recognized;
+    if (!isGuessing || _now().difference(_shownAt) < doubleTapGuard) return;
+    _stage = _Stage.recognized;
   }
 
   /// The user thought they recognized the word, but the answer shows they had

@@ -12,17 +12,32 @@ void main() {
 
   void wait(Duration duration) => now = now.add(duration);
 
+  void tapInTime() {
+    wait(const Duration(seconds: 1));
+    review.recognize();
+  }
+
   void letTimeRunOut() {
     wait(CardReview.recognitionTime);
     review.runOut();
   }
 
   test('a word tapped in time is recognized', () {
-    review.recognize();
+    tapInTime();
     wait(const Duration(minutes: 5));
 
     expect(review.isRecognized, isTrue);
     expect(review.takeResult(), isTrue, reason: 'however long it stays open');
+  });
+
+  test('the second tap of a double tap does not answer a new word', () {
+    wait(const Duration(milliseconds: 150));
+    review.recognize();
+    expect(review.isGuessing, isTrue, reason: 'the word just appeared');
+
+    wait(const Duration(milliseconds: 350));
+    review.recognize();
+    expect(review.isRecognized, isTrue, reason: 'half a second has passed');
   });
 
   test('a word is missed once the time ran out', () {
@@ -39,7 +54,7 @@ void main() {
   });
 
   test('a word is scored only once', () {
-    review.recognize();
+    tapInTime();
     review.takeResult();
     expect(review.takeResult(), isNull, reason: 'recognized already counted');
 
@@ -50,7 +65,7 @@ void main() {
   });
 
   test('a recognized word can be corrected to missed', () {
-    review.recognize();
+    tapInTime();
     wait(const Duration(minutes: 5));
     review.reject();
 
@@ -76,7 +91,7 @@ void main() {
   });
 
   test('a recognized word cannot run out of time', () {
-    review.recognize();
+    tapInTime();
     review.runOut();
 
     expect(review.takeResult(), isTrue, reason: 'it was tapped in time');
