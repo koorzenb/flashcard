@@ -32,13 +32,15 @@ State management and navigation are GetX (`GetxController`, `GetBuilder`, `Get.t
 
 **Word data.** Firestore `users/{uid}/words` is the source of truth; Hive holds the whole list as JSON under `wordListJson` in the box `{username}_WordStorage`. `WordLogic.initializeWords` only fetches from Firestore when the cache is empty, so changes made on another device do not appear while a cache exists. A word's id is always its Firestore document id.
 
-**Adding a field to `Word`** means touching every place that copies words field by field: `Word` itself (`toJson`, `fromJson`, `==`, `hashCode`), `FirebaseService.addWord`/`updateWord`, `FirestoreWordMigrationContext.wordToDocument`, `AttributesMigration.run`, and `WordDetailsScreen`. There is no `copyWith`, and a missed spot silently drops the field.
+**Adding a field to `Word`** means touching every place that copies words field by field: `Word` itself (`toJson`, `fromJson`, `==`, `hashCode`, `withDifficulty`), `FirebaseService.addWord`/`updateWord`, `FirestoreWordMigrationContext.wordToDocument`, `AttributesMigration.run`, and `WordDetailsScreen`. There is no general `copyWith`, and a missed spot silently drops the field.
 
 **Word forms.** Masculine/feminine forms of one meaning are separate `Word`s linked by `groupId`, which holds the first word's id; the first word keeps an empty `groupId`. Always group by `Word.groupKey`, never `groupId`. `WordGroup` does the grouping for the list, and a search hit on one form returns the whole group. Search compares through `SearchText.matches`, which strips niqqud and case on both sides; route any new text comparison through it.
 
 **Start screen.** `HomeScreen` holds a word search plus buttons for Flashcards (`ReadingScreen`) and the Word List. `WritingScreen` is deliberately not linked until recordings survive a refetch (see the `audioId` bug below). Search goes through `WordSearch.find`; each screen owns its own query.
 
-**Practice queue.** `WordController` (Flashcards) and `WritingController` each own a `PracticeQueue`, which remembers the words already shown and is given the live list on every call. After any change to the word list, call `sync` (`WordController._onWordsChanged`) so the card follows. Writing only uses words with a non-empty `audioId`.
+**Difficulty.** `Word.difficulty` runs from 1 (easiest) to 5 (hardest); a missing value reads as 3, so it needs no migration. `CardReview` decides whether a card was recognized or missed and scores it at most once; `FlashCardWidget` only tells it about taps (including "I got it wrong"), the circle running out, and the card being left. A recognized word is scored on moving on or leaving, not on the tap, so it can still be corrected. Time does not run while the card is covered or the app is hidden. `CardReview.takeResult` gives the outcome, `WordDifficulty.after` works out the new level, and `WordController.reviewWord` saves it when it changed. Only `FirebaseService.updateDifficulty` writes it for an existing document: `updateWord` and `wordToDocument` leave it out on purpose, so edits and reviews never overwrite each other. Locally, `WordLogic.updateWord` keeps the difficulty from the list for the same reason. The weight is derived in `WeightedQueue`, never stored. Each review and save is logged under `REVIEW`, by word id only.
+
+**Practice queue.** Each controller owns a `WordQueue`, which is given the live list on every call. `WordController` (Flashcards) uses `WeightedQueue`: a random word, harder ones more likely, never the same one twice in a row. `WritingController` uses `PracticeQueue`: every word once before any repeats. After any change to the word list, call `sync` (`WordController._onWordsChanged`) so the card follows. Writing only uses words with a non-empty `audioId`.
 
 **Audio.** `SoundController` records to `{documents}/audio-clips/{id}.aac`. A new word has no id while recording, so the clip gets a temporary name and is renamed to the document id after saving. Despite its name, `FirestoreService` handles audio in Firebase *Storage*; word documents go through `FirebaseService`.
 
@@ -57,6 +59,5 @@ Schema changes go through `lib/logic/migrations/`, not ad-hoc code:
 **Known bugs (remove once fixed):**
 
 - Migrations write `wordListJson` as an envelope `{"schemaVersion", "words"}`, but `WordStorage.words` only accepts a bare list and its setter writes one. After a migration the cache therefore reads as empty and is refetched from Firestore.
-- `AttributesMigration.run` does not copy `groupId`, so "Repair data" strips form links from the local copy.
 - `FirebaseService.addWord`/`updateWord` do not write `audioId`, so any refetch from Firestore loses the link to recordings and Writing mode has no words to use.
 - `SoundController.uploadAudioFile` constructs `FirestoreService(audioId)` where a user id is expected, so clips upload to `audio/{audioId}/...` instead of `audio/{userId}/...`. Download is not implemented.

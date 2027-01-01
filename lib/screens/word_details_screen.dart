@@ -223,6 +223,7 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
       isNew: widget.word.isNew,
       audioId: _hasAudio ? _tempAudioId : '',
       groupId: widget.word.groupId,
+      difficulty: widget.word.difficulty,
     );
     await WordController.instance.saveWord(savedWord);
     WritingController.instance.updateCurrentWord(WordController.instance.words);

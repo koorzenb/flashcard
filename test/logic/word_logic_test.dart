@@ -63,6 +63,38 @@ void main() {
     });
   });
 
+  group('updateWord() -', () {
+    Word word(String id, {String native = 'typo', int difficulty = 3}) => Word(
+      id: id,
+      native: native,
+      pronunciation: '',
+      translation: id,
+      difficulty: difficulty,
+    );
+
+    test('an edit keeps a difficulty that changed in the meantime', () {
+      final beforeReview = word('a');
+      final words = [beforeReview.withDifficulty(4), word('b')];
+
+      final isUpdated = WordLogic.updateWord(
+        word('a', native: 'fixed', difficulty: beforeReview.difficulty),
+        words,
+      );
+
+      final expected = word('a', native: 'fixed', difficulty: 4);
+      expect(isUpdated, isTrue, reason: 'the word is in the list');
+      expect(words, [expected, word('b')], reason: 'edited, and still missed');
+      expect(WordStorage.box.words.first, expected, reason: 'cached as well');
+    });
+
+    test('a word that is not in the list changes nothing', () {
+      final words = [word('b')];
+
+      expect(WordLogic.updateWord(word('a'), words), isFalse);
+      expect(words, [word('b')], reason: 'nothing to replace');
+    });
+  });
+
   group('initializeWords() -', () {
     late List<Word> _database;
     late List<Word> _passedWords;

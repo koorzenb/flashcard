@@ -38,16 +38,78 @@ void main() {
 
     expect(controller.isLoading, isFalse, reason: 'must not load forever');
     expect(controller.words, isEmpty, reason: 'nothing was fetched');
-    expect(controller.nextWord(), isFalse, reason: 'must not throw');
+    expect(controller.nextWord, returnsNormally, reason: 'must not throw');
   });
 
-  test('nextWord goes through the words and reports starting over', () async {
+  test('nextWord moves on to another word', () async {
     final controller = WordController.from([a, b], () async => []);
     await controller.loaded;
     final first = controller.currentWord;
 
-    expect(controller.nextWord(), isFalse, reason: 'second word of two');
+    controller.nextWord();
+
     expect(controller.currentWord, isNot(first), reason: 'moved on');
-    expect(controller.nextWord(), isTrue, reason: 'all words were shown');
+  });
+
+  group('reviewWord', () {
+    late List<Word> saved;
+    late List<Word> savedList;
+
+    Future<WordController> load(List<Word> words) async {
+      saved = [];
+      savedList = [];
+      final controller = WordController.from(
+        words,
+        () async => [],
+        saveReview: (words, reviewed) {
+          savedList = words.toList();
+          saved.add(reviewed);
+        },
+      );
+      await controller.loaded;
+      return controller;
+    }
+
+    test('a recognized word becomes easier and is saved', () async {
+      final controller = await load([a]);
+
+      controller.reviewWord(recognized: true);
+
+      expect(controller.currentWord!.difficulty, 2, reason: 'one easier');
+      expect(controller.words.single.difficulty, 2, reason: 'list follows');
+      expect(saved.single.difficulty, 2, reason: 'sent to be saved');
+      expect(savedList.single.difficulty, 2, reason: 'cache gets the change');
+    });
+
+    test('a missed word becomes harder and stays on the card', () async {
+      final controller = await load([a, b]);
+      final id = controller.currentWord!.id;
+
+      controller.reviewWord(recognized: false);
+
+      expect(controller.currentWord!.id, id, reason: 'the card must not jump');
+      expect(controller.currentWord!.difficulty, 4, reason: 'one harder');
+      expect(
+        controller.words.where((word) => word.id != id).single.difficulty,
+        3,
+        reason: 'the other word was not reviewed',
+      );
+    });
+
+    test('saves nothing when the difficulty stays the same', () async {
+      final controller = await load([a.withDifficulty(1)]);
+
+      controller.reviewWord(recognized: true);
+
+      expect(saved, isEmpty, reason: 'already the easiest');
+    });
+
+    test('does nothing without words', () async {
+      final controller = await load([]);
+
+      controller.reviewWord(recognized: true);
+
+      expect(saved, isEmpty, reason: 'there was nothing to review');
+    });
   });
 }

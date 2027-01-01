@@ -48,6 +48,8 @@ class AttributesMigration extends Migration {
           attributesRaw: word.attributesRaw,
           audioId: word.audioId,
           isNew: word.isNew,
+          groupId: word.groupId,
+          difficulty: word.difficulty,
         ),
     ]);
   }

@@ -8,6 +8,27 @@ import 'migration_test_helpers.dart';
 
 void main() {
   group('m001_attributes_to_map migration', () {
+    test('keeps fields that were added after this step was written', () async {
+      final word = Word(
+        id: 'b',
+        native: 'x',
+        pronunciation: '',
+        translation: 'y',
+        audioId: 'b',
+        groupId: 'a',
+        difficulty: 5,
+      );
+      final ctx = FakeMigrationContext(words: [word]);
+
+      await const AttributesMigration().run(ctx);
+
+      expect(
+        (await ctx.readWords()).single,
+        word,
+        reason: 'repairing data must not drop the form link or the difficulty',
+      );
+    });
+
     test('converts a legacy string attributes to a structured map', () async {
       final ctx = FakeMigrationContext(
         words: [

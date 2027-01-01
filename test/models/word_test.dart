@@ -1,6 +1,7 @@
 import 'package:flashcard/models/gender.dart';
 import 'package:flashcard/models/word.dart';
 import 'package:flashcard/models/word_attributes.dart';
+import 'package:flashcard/models/word_difficulty.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -272,6 +273,48 @@ void main() {
         'm1',
         reason: 'a linked form is grouped under the shared groupId',
       );
+    });
+  });
+
+  group('Word difficulty', () {
+    Word load(dynamic value) => Word.fromJson({'id': 'a', 'difficulty': value});
+
+    test('survives a JSON round trip', () {
+      final word = load(5);
+
+      expect(Word.fromJson(word.toJson()).difficulty, 5);
+    });
+
+    test('a word saved before difficulty existed gets the initial one', () {
+      expect(Word.fromJson({'id': 'a'}).difficulty, WordDifficulty.initial);
+    });
+
+    test('bad values never throw', () {
+      expect(load('5').difficulty, WordDifficulty.initial, reason: 'text');
+      expect(load(double.nan).difficulty, WordDifficulty.initial);
+      expect(load(0).difficulty, WordDifficulty.easiest, reason: 'too low');
+      expect(load(99).difficulty, WordDifficulty.hardest, reason: 'too high');
+      expect(load(4.0).difficulty, 4, reason: 'whole number as a double');
+    });
+
+    test('withDifficulty changes nothing else', () {
+      final word = Word(
+        id: 'a',
+        native: 'n',
+        pronunciation: 'p',
+        translation: 't',
+        attributes: const WordAttributes(gender: Gender.male, isPlural: true),
+        attributesRaw: 'raw',
+        audioId: 'audio',
+        isNew: true,
+        groupId: 'g',
+      );
+
+      final harder = word.withDifficulty(5);
+
+      expect(harder.toJson(), {...word.toJson(), 'difficulty': 5});
+      expect(harder, isNot(word), reason: 'difficulty is part of equality');
+      expect(harder.withDifficulty(word.difficulty), word);
     });
   });
 }

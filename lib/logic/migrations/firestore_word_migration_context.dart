@@ -158,6 +158,9 @@ class FirestoreWordMigrationContext implements MigrationContext {
   ///
   /// The `id` is deliberately **not** part of the body: it is the document
   /// id, and duplicating it in the body would let the two drift apart.
+  ///
+  /// The `difficulty` is left out as well. These writes are merged, so a saved
+  /// value stays, and a review made in the meantime is not overwritten.
   static Map<String, dynamic> wordToDocument(Word word) => {
     'native': word.native,
     'pronunciation': word.pronunciation,

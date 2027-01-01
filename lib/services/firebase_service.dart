@@ -138,6 +138,7 @@ class FirebaseService {
             'translation': word.translation,
             'attributes': word.attributes.toJson(),
             'groupId': word.groupId,
+            'difficulty': word.difficulty,
           });
 
       return Word(
@@ -147,6 +148,7 @@ class FirebaseService {
         translation: word.translation,
         attributes: word.attributes,
         groupId: word.groupId,
+        difficulty: word.difficulty,
       );
     } catch (e) {
       return null;
@@ -185,6 +187,10 @@ class FirebaseService {
     return words;
   }
 
+  /// Saves an edit to [word].
+  ///
+  /// The difficulty is left out: only [updateDifficulty] changes it, so an
+  /// edit never overwrites a review that was made on another device.
   void updateWord(Word word) {
     FirebaseFirestore.instance
         .collection('users')
@@ -198,6 +204,33 @@ class FirebaseService {
           'attributes': word.attributes.toJson(),
           'groupId': word.groupId,
         });
+  }
+
+  /// Saves only the difficulty of [word], so a review never overwrites an edit.
+  ///
+  /// While offline, Firestore keeps the change and sends it later.
+  Future<void> updateDifficulty(Word word) async {
+    // A cached record without an id has no document to update.
+    if (word.id.isEmpty) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_userId)
+          .collection('words')
+          .doc(word.id)
+          .update({'difficulty': word.difficulty});
+      // While offline, this only appears once the change has been sent.
+      developer.log(
+        'saved to Firestore word=${word.id} difficulty=${word.difficulty}',
+        name: 'REVIEW',
+      );
+    } catch (e) {
+      developer.log(
+        'not saved to Firestore word=${word.id} error=${e.runtimeType}',
+        name: 'REVIEW',
+        level: 900,
+      );
+    }
   }
 
   // leave here. Not used in the app, but useful

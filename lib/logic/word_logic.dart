@@ -11,6 +11,18 @@ class WordLogic {
     WordStorage.box.words = words.toList();
   }
 
+  /// Replaces the word that [edited] is an edit of, and caches the list.
+  ///
+  /// The word keeps the difficulty it has in [words]: a review may have changed
+  /// it after the edit was started. Returns `false` when it is not in the list.
+  static bool updateWord(Word edited, List<Word> words) {
+    final index = words.indexWhere((word) => word.id == edited.id);
+    if (index == -1) return false;
+    words[index] = edited.withDifficulty(words[index].difficulty);
+    WordStorage.box.words = words.toList();
+    return true;
+  }
+
   /// The user's words: the cached [words], or those from [fetchWords] when
   /// nothing is cached. Empty when the user has no words yet.
   static Future<List<Word>> initializeWords(
