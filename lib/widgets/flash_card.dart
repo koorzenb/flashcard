@@ -29,6 +29,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   static const double _emptyAttributesHeight = 12.0;
   static const double _attributesTopPadding = 4.0;
   static const double _attributesGap = 8.0;
+  static const double _correctionGap = 16.0;
 
   /// Kept here because the card may outlive its registration in GetX.
   final WordController _wordController = WordController.instance;
@@ -65,8 +66,9 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     _isOnTop = isOnTop;
     if (_review.isGuessing) {
       _startReview();
-    } else if (!isOnTop) {
-      // The user saw the answer and opened another screen, or went back.
+    } else if (!isOnTop && !_review.isRecognized) {
+      // The user missed the word and opened another screen, or went back. A
+      // recognized word can still be corrected, so it waits for [dispose].
       _afterFrame(_scoreReview);
     }
   }
@@ -100,7 +102,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   Widget build(BuildContext context) {
     return GetBuilder<WordController>(
       builder: (wordController) {
-        return GestureDetector(
+        final card = GestureDetector(
           onTap: _onTap,
           onLongPress: wordController.onLongPress,
           child: Card(
@@ -178,6 +180,25 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
             ),
           ),
         );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            card,
+            const SizedBox(height: _correctionGap),
+            // Keeps its space while hidden, so the card stays in place.
+            Visibility(
+              visible: _review.isRecognized,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: TextButton.icon(
+                onPressed: _onGotItWrong,
+                icon: const Icon(Icons.close),
+                label: const Text('I got it wrong'),
+              ),
+            ),
+          ],
+        );
       },
     );
   }
@@ -186,14 +207,23 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     if (!_isVisible) return;
     if (_review.isGuessing) {
       _review.recognize();
-      _scoreReview(_review);
       _showRecognized();
     } else if (_canMoveOn) {
-      _scoreReview(_review);
-      _wordController.nextWord();
-      // Needed when the only word is shown again.
-      setState(_startReview);
+      _moveOn();
     }
+  }
+
+  void _onGotItWrong() {
+    if (!_isVisible) return;
+    _review.reject();
+    _moveOn();
+  }
+
+  void _moveOn() {
+    _scoreReview(_review);
+    _wordController.nextWord();
+    // Needed when the only word is shown again.
+    setState(_startReview);
   }
 
   void _scoreReview(CardReview review) {

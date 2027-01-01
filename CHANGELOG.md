@@ -4,6 +4,7 @@
   
 - Flashcards shows words you find hard more often: tap the card before the circle completes when you recognize the word, and it comes up less; let the circle run out, and it comes up more
 - Tapping in time shows the translation right away, and the next tap moves on
+- After tapping in time, "I got it wrong" below the card counts the word as missed and moves on
 - The pronunciation is shown together with the word from the start; only the translation stays hidden
 - How hard each word is for you is saved with the word, so it is kept after signing out or changing phones
 - Flashcards no longer goes through all words in rounds, so the "Starting over" message is gone there

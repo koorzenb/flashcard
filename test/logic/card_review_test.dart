@@ -49,6 +49,25 @@ void main() {
     expect(review.takeResult(), isNull, reason: 'missed already counted');
   });
 
+  test('a recognized word can be corrected to missed', () {
+    review.recognize();
+    wait(const Duration(minutes: 5));
+    review.reject();
+
+    expect(
+      review.takeResult(),
+      isFalse,
+      reason: 'the user said so, however long they looked at the answer',
+    );
+  });
+
+  test('only a recognized word can be corrected', () {
+    review.reject();
+
+    expect(review.isGuessing, isTrue, reason: 'there is no answer to correct');
+    expect(review.takeResult(), isNull, reason: 'nothing to score yet');
+  });
+
   test('a tap after the time ran out does not count as recognized', () {
     letTimeRunOut();
     review.recognize();

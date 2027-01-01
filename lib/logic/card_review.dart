@@ -1,6 +1,7 @@
 /// One showing of a flash card, from the moment the word appears.
 ///
-/// A word is recognized when the card is tapped within [recognitionTime].
+/// A word is recognized when the card is tapped within [recognitionTime],
+/// unless the user then sees from the answer that they had it wrong.
 /// Otherwise it is missed, unless the card was left alone for so long that
 /// the user has probably stepped away.
 class CardReview {
@@ -29,12 +30,18 @@ class CardReview {
     if (isGuessing) _stage = _Stage.recognized;
   }
 
+  /// The user thought they recognized the word, but the answer shows they had
+  /// it wrong.
+  void reject() {
+    if (isRecognized) _stage = _Stage.rejected;
+  }
+
   /// The time to recognize the word ran out.
   void runOut() {
     if (isGuessing) _stage = _Stage.ranOut;
   }
 
-  /// What to score the word as now that the user taps or leaves the card:
+  /// What to score the word as now that the user moves on or leaves the card:
   /// `true` for recognized, `false` for missed.
   ///
   /// Returns `null` when there is nothing to score: the user is still
@@ -42,7 +49,7 @@ class CardReview {
   /// scored at most once, however often this is called.
   bool? takeResult() {
     if (_isScored || isGuessing) return null;
-    if (!isRecognized &&
+    if (_stage == _Stage.ranOut &&
         _now().difference(_shownAt) > recognitionTime + awayLimit) {
       return null;
     }
@@ -51,4 +58,4 @@ class CardReview {
   }
 }
 
-enum _Stage { guessing, recognized, ranOut }
+enum _Stage { guessing, recognized, rejected, ranOut }
