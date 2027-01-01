@@ -219,10 +219,15 @@ class FirebaseService {
           .collection('words')
           .doc(word.id)
           .update({'difficulty': word.difficulty});
+      // While offline, this only appears once the change has been sent.
+      developer.log(
+        'saved to Firestore word=${word.id} difficulty=${word.difficulty}',
+        name: 'REVIEW',
+      );
     } catch (e) {
       developer.log(
-        'firebase.updateDifficulty failed error=${e.runtimeType}',
-        name: 'FIREBASE',
+        'not saved to Firestore word=${word.id} error=${e.runtimeType}',
+        name: 'REVIEW',
         level: 900,
       );
     }

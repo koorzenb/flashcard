@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -126,6 +127,12 @@ class WordController extends GetxController {
     final difficulty = WordDifficulty.after(
       word.difficulty,
       recognized: recognized,
+    );
+    // The id only, never the word itself.
+    developer.log(
+      '${recognized ? 'recognized' : 'missed'} word=${word.id} '
+      'difficulty ${word.difficulty} -> $difficulty',
+      name: 'REVIEW',
     );
     if (difficulty == word.difficulty) return;
 
