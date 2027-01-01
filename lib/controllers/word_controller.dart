@@ -195,17 +195,10 @@ class WordController extends GetxController {
     FirebaseService(
       FlashcardAuthService.getOrPut.userId.value,
     ).updateWord(word);
-    final index = _words.indexWhere((element) => element.id == word.id);
-
-    if (index == -1) {
-      // scenario where words are out of sync with the server
-      return false;
-    } else {
-      _words[index] = word;
-      WordStorage.box.words = _words.toList();
-      _onWordsChanged();
-      return true;
-    }
+    // false when the words are out of sync with the server
+    final isUpdated = WordLogic.updateWord(word, _words);
+    if (isUpdated) _onWordsChanged();
+    return isUpdated;
   }
 
   // TODO: method for downloading audio files

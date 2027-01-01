@@ -25,6 +25,9 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   late Animation<double> animation;
   static const _startOpacityAnimationDelay = Duration(milliseconds: 100);
   static const opacityAnimationDuration = 2;
+
+  /// Keeps a double tap from skipping the answer.
+  static const _doubleTapGuard = Duration(milliseconds: 500);
   static const String _pluralLabel = 'Plural';
   static const double _emptyAttributesHeight = 12.0;
   static const double _attributesTopPadding = 4.0;
@@ -308,10 +311,11 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   /// Shows the translation at once, so the user can check their answer.
   void _showRecognized() {
     animationController.stop();
-    setState(() {
-      showTranslation = true;
-      _canMoveOn = true;
-    });
+    setState(() => showTranslation = true);
+    _enableTapTimer = Timer(
+      _doubleTapGuard,
+      () => setState(() => _canMoveOn = true),
+    );
   }
 
   /// Fades the translation in, and only then lets the user move on.
