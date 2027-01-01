@@ -16,15 +16,39 @@ class CardReview {
 
   final DateTime Function() _now;
   final DateTime _shownAt;
-  bool _isRecognized = false;
+  _Stage _stage = _Stage.guessing;
+  bool _isScored = false;
 
-  bool get isRecognized => _isRecognized;
+  /// Whether the user still has time to recognize the word.
+  bool get isGuessing => _stage == _Stage.guessing;
 
-  /// The user tapped the card in time.
-  void recognize() => _isRecognized = true;
+  bool get isRecognized => _stage == _Stage.recognized;
 
-  /// Whether moving on to the next card now makes this word a missed one.
-  bool get countsAsMissed =>
-      !_isRecognized &&
-      _now().difference(_shownAt) <= recognitionTime + awayLimit;
+  /// The user tapped the card. Only counts while there is still time.
+  void recognize() {
+    if (isGuessing) _stage = _Stage.recognized;
+  }
+
+  /// The time to recognize the word ran out.
+  void runOut() {
+    if (isGuessing) _stage = _Stage.ranOut;
+  }
+
+  /// What to score the word as now that the user taps or leaves the card:
+  /// `true` for recognized, `false` for missed.
+  ///
+  /// Returns `null` when there is nothing to score: the user is still
+  /// guessing, has stepped away, or the word was already scored. So a word is
+  /// scored at most once, however often this is called.
+  bool? takeResult() {
+    if (_isScored || isGuessing) return null;
+    if (!isRecognized &&
+        _now().difference(_shownAt) > recognitionTime + awayLimit) {
+      return null;
+    }
+    _isScored = true;
+    return isRecognized;
+  }
 }
+
+enum _Stage { guessing, recognized, ranOut }

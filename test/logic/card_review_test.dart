@@ -12,26 +12,68 @@ void main() {
 
   void wait(Duration duration) => now = now.add(duration);
 
-  test('moving on after the time ran out counts as missed', () {
-    wait(const Duration(seconds: 7));
+  void letTimeRunOut() {
+    wait(CardReview.recognitionTime);
+    review.runOut();
+  }
 
-    expect(review.countsAsMissed, isTrue, reason: 'not tapped in time');
-  });
-
-  test('a recognized word is never missed', () {
-    wait(const Duration(seconds: 2));
+  test('a word tapped in time is recognized', () {
     review.recognize();
-    wait(const Duration(seconds: 10));
+    wait(const Duration(minutes: 5));
 
     expect(review.isRecognized, isTrue);
-    expect(review.countsAsMissed, isFalse, reason: 'it was tapped in time');
+    expect(review.takeResult(), isTrue, reason: 'however long it stays open');
+  });
+
+  test('a word is missed once the time ran out', () {
+    letTimeRunOut();
+
+    expect(review.isGuessing, isFalse, reason: 'the answer can be shown');
+    expect(review.takeResult(), isFalse, reason: 'not tapped in time');
+  });
+
+  test('leaving while still guessing scores nothing', () {
+    wait(const Duration(seconds: 2));
+
+    expect(review.takeResult(), isNull, reason: 'the user had no full chance');
+  });
+
+  test('a word is scored only once', () {
+    review.recognize();
+    review.takeResult();
+    expect(review.takeResult(), isNull, reason: 'recognized already counted');
+
+    review = CardReview(now: () => now);
+    letTimeRunOut();
+    review.takeResult();
+    expect(review.takeResult(), isNull, reason: 'missed already counted');
+  });
+
+  test('a tap after the time ran out does not count as recognized', () {
+    letTimeRunOut();
+    review.recognize();
+
+    expect(review.takeResult(), isFalse, reason: 'the answer was visible');
+  });
+
+  test('a recognized word cannot run out of time', () {
+    review.recognize();
+    review.runOut();
+
+    expect(review.takeResult(), isTrue, reason: 'it was tapped in time');
   });
 
   test('a card left alone for over 30 seconds does not count', () {
-    wait(const Duration(seconds: 34));
-    expect(review.countsAsMissed, isTrue, reason: '30 s after the 4 s circle');
+    letTimeRunOut();
+    wait(CardReview.awayLimit + const Duration(seconds: 1));
 
-    wait(const Duration(seconds: 1));
-    expect(review.countsAsMissed, isFalse, reason: 'the user stepped away');
+    expect(review.takeResult(), isNull, reason: 'the user stepped away');
+  });
+
+  test('moving on exactly 30 seconds later still counts as missed', () {
+    letTimeRunOut();
+    wait(CardReview.awayLimit);
+
+    expect(review.takeResult(), isFalse, reason: 'within the limit');
   });
 }

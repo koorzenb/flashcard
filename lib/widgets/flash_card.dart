@@ -30,11 +30,16 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   static const double _attributesTopPadding = 4.0;
   static const double _attributesGap = 8.0;
 
+  /// Kept here because the card may outlive its registration in GetX.
+  final WordController _wordController = WordController.instance;
+  late final AppLifecycleListener _appLifecycleListener;
+
   /// The recognition of the word on display.
   CardReview _review = CardReview();
 
-  /// Whether the user still has time to recognize the word.
-  bool _isGuessing = true;
+  /// Whether no other screen covers the card. Unknown until the first build.
+  bool? _isOnTop;
+  bool _isAppHidden = false;
   bool showTranslation = false;
 
   /// Whether a tap moves on to the next word.
@@ -45,7 +50,25 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
   @override
   void initState() {
     _initAnimationController();
+    _appLifecycleListener = AppLifecycleListener(
+      onHide: () => _onAppHidden(true),
+      onShow: () => _onAppHidden(false),
+    );
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isOnTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (isOnTop == _isOnTop) return;
+    _isOnTop = isOnTop;
+    if (_review.isGuessing) {
+      _startReview();
+    } else if (!isOnTop) {
+      // The user saw the answer and opened another screen, or went back.
+      _afterFrame(_scoreReview);
+    }
   }
 
   @override
@@ -59,7 +82,16 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
 
   @override
   void dispose() {
+    if (!_review.isGuessing) {
+      // The answer was shown, so the card must not offer this word again when
+      // it is reopened.
+      _afterFrame((review) {
+        _scoreReview(review);
+        _wordController.nextWord();
+      });
+    }
     _cancelTimers();
+    _appLifecycleListener.dispose();
     animationController.dispose();
     super.dispose();
   }
@@ -69,7 +101,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     return GetBuilder<WordController>(
       builder: (wordController) {
         return GestureDetector(
-          onTap: () => _onTap(wordController),
+          onTap: _onTap,
           onLongPress: wordController.onLongPress,
           child: Card(
             elevation: 5,
@@ -96,7 +128,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
                       children: [
                         // TODO: feature: scale by screenSize/cardSize -a Card doesn't have constrainst, so LayoutBuilder doesn't work here. At least check with GPT how a can get a sizebox to be a percentage of the current layout
                         Opacity(
-                          opacity: _isGuessing ? 1 : 0.0,
+                          opacity: _review.isGuessing ? 1 : 0.0,
                           child: SizedBox(
                             height: 48,
                             width: 48,
@@ -115,7 +147,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
                             ),
                           ),
                         ),
-                        if (!_isGuessing)
+                        if (!_review.isGuessing)
                           AnimatedOpacity(
                             duration:
                                 showTranslation && !_review.isRecognized
@@ -150,16 +182,40 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     );
   }
 
-  void _onTap(WordController wordController) {
-    if (_isGuessing) {
-      wordController.reviewWord(recognized: true);
+  void _onTap() {
+    if (!_isVisible) return;
+    if (_review.isGuessing) {
+      _review.recognize();
+      _scoreReview(_review);
       _showRecognized();
     } else if (_canMoveOn) {
-      if (_review.countsAsMissed) wordController.reviewWord(recognized: false);
-      wordController.nextWord();
+      _scoreReview(_review);
+      _wordController.nextWord();
       // Needed when the only word is shown again.
       setState(_startReview);
     }
+  }
+
+  void _scoreReview(CardReview review) {
+    final recognized = review.takeResult();
+    if (recognized != null) _wordController.reviewWord(recognized: recognized);
+  }
+
+  /// Runs [action] on the current review once the widgets are built, because
+  /// the controller must not refresh the screens during a build.
+  void _afterFrame(void Function(CardReview review) action) {
+    final review = _review;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Signing out removes the controller along with the words.
+      if (!_wordController.isClosed) action(review);
+    });
+  }
+
+  bool get _isVisible => (_isOnTop ?? true) && !_isAppHidden;
+
+  void _onAppHidden(bool isHidden) {
+    _isAppHidden = isHidden;
+    if (_review.isGuessing) _startReview();
   }
 
   /// Gender pill and plural marker, or a spacer when the word has neither.
@@ -203,25 +259,26 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
     });
     animation = Tween<double>(begin: 0, end: 1).animate(animationController)
       ..addListener(() => setState(() {}));
-    animationController.forward();
   }
 
-  /// Gives the user a fresh chance to recognize the word on display.
+  /// Gives the user a fresh chance to recognize the word on display. While the
+  /// card is not visible, the time does not start to run.
   void _startReview() {
     _cancelTimers();
     _review = CardReview();
-    _isGuessing = true;
     showTranslation = false;
     _canMoveOn = false;
-    animationController.forward(from: 0);
+    if (_isVisible) {
+      animationController.forward(from: 0);
+    } else {
+      animationController.reset();
+    }
   }
 
   /// Shows the translation at once, so the user can check their answer.
   void _showRecognized() {
     animationController.stop();
     setState(() {
-      _review.recognize();
-      _isGuessing = false;
       showTranslation = true;
       _canMoveOn = true;
     });
@@ -229,7 +286,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget>
 
   /// Fades the translation in, and only then lets the user move on.
   void _showUnrecognized() {
-    setState(() => _isGuessing = false);
+    setState(_review.runOut);
     _showTranslationTimer = Timer(
       _startOpacityAnimationDelay,
       () => setState(() => showTranslation = true),
