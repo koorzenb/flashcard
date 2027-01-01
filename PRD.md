@@ -126,7 +126,7 @@ lib/
 ## 4. Features (current)
 
 - **Authentication:** email/password sign-in and sign-up via `firebase_ui_auth`; auth state persisted by Firebase; per-user data isolation (Firestore subcollection + per-user Hive box + per-user Storage folder).
-- **Home / Reading (flashcards):** word with a 4 s `CircularProgressIndicator` → tap in time: recognized, pronunciation + translation + attributes show at once; no tap: missed, they fade in over 2 s → tap for the next word, harder words more often. Long-press card → edit word.
+- **Home / Reading (flashcards):** word and pronunciation with a 4 s `CircularProgressIndicator` → tap in time: recognized, the circle disappears and translation + attributes show at once; no tap: missed, they fade in over 2 s → tap for the next word, harder words more often. Long-press card → edit word.
 - **Word list:** searchable list (searches both native and translation fields); tap to view/edit details.
 - **Add / edit word:** form with native word, pronunciation, English translation; grammatical attributes (gender + singular/plural) picked via icon-led segmented controls (`WordAttributesInput`, defaults: neutral + singular); optional hold-to-record audio; delete from app bar.
 - **Writing / dictation:** plays the word's audio; user types the native word; exact-match check; 2 attempts (correct answer revealed after 0 attempts); score increments only on first-attempt correct; next word after a 2 s delay.
